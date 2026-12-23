@@ -1,0 +1,44 @@
+# MAI Lab
+
+Twenty interactive applets for vectors, graph theory, statistics and probability. They match the syllabus of the IB Diploma course *Mathematics: applications and interpretation* (HL).
+
+**Open the applets: https://eipi1null-blip.github.io/mai-lab/**
+
+| Topic | Applet | What you can do |
+|---|---|---|
+| Vectors (AHL 3.12) | [Closest approach](https://eipi1null-blip.github.io/mai-lab/closest-approach) | Move two boats through time. Find out when they are closest, and what a collision needs. |
+| Vectors (AHL 3.13) | [A third vector](https://eipi1null-blip.github.io/mai-lab/vector-product) | Turn a bolt, then multiply any two vectors in space. See the direction and the size of the vector product. |
+| Graph theory (AHL 3.16) | [One line](https://eipi1null-blip.github.io/mai-lab/one-line) | Trace the bridges of Königsberg and other graphs. Find trails, circuits and Hamiltonian cycles. |
+| Graph theory (AHL 3.15, 4.19) | [Random walk](https://eipi1null-blip.github.io/mai-lab/random-walk) | Send an ant, a web surfer or the weather on a random walk. Compare thousands of steps with the powers of a transition matrix. |
+| Graph theory (AHL 3.16) | [The cheapest network](https://eipi1null-blip.github.io/mai-lab/cheapest-network) | Build a power network for seven villages. Then follow the algorithms of Kruskal and Prim step by step. |
+| Graph theory (AHL 3.16) | [The best round trip](https://eipi1null-blip.github.io/mai-lab/round-trip) | Plan round trips for a library bus. Catch the best length between an upper bound and a lower bound. |
+| Univariate data (SL 4.2) | [Choosing the classes](https://eipi1null-blip.github.io/mai-lab/class-width) | Change the class width of a histogram. See what the picture shows and what it hides. Use a geyser, 100 mountains or your own data. |
+| Univariate data (SL 4.3) | [The balance point](https://eipi1null-blip.github.io/mai-lab/balance) | Drag values along a ruler and find the point where it balances. See how the mean, the median and the standard deviation react. |
+| Bivariate data (SL 4.10, 4.4) | [Two coefficients](https://eipi1null-blip.github.io/mai-lab/two-coefficients) | Move points and compare Pearson’s r with Spearman’s rank correlation coefficient. Find out what one strange point can do. |
+| Probability (SL 4.5) | [Eleven horses](https://eipi1null-blip.github.io/mai-lab/eleven-horses) | Run a race with two dice, then 1000 races. Compare the results with the 36 outcomes. |
+| Probability (SL 4.5) | [The long run](https://eipi1null-blip.github.io/mai-lab/long-run) | Toss a coin or a die thousands of times. Watch the relative frequency settle down, and find out what does not settle down. |
+| Probability (SL 4.6) | [The test is positive](https://eipi1null-blip.github.io/mai-lab/positive-test) | Look at 1000 people and their test results. Change the numbers and see why a positive test can still be a false alarm. |
+| Probability distributions (SL 4.7) | [Would you play?](https://eipi1null-blip.github.io/mai-lab/fair-game) | Play a night-market game a thousand times, or build your own game for the school fair. Compare the mean prize with the price. |
+| Probability distributions (SL 4.8) | [The glass bridge](https://eipi1null-blip.github.io/mai-lab/glass-bridge) | Send one player or 1000 players over a glass bridge. Compare the results with the binomial distribution. |
+| Probability distributions (SL 4.9) | [The normal curve](https://eipi1null-blip.github.io/mai-lab/normal-curve) | Move and stretch a normal curve, shade an area and read the probability. Then go back from a probability to a value. |
+| Probability distributions (AHL 4.17) | [At the school gate](https://eipi1null-blip.github.io/mai-lab/school-gate) | Count cars at a school gate, minute by minute. Find out when the Poisson distribution is a good model. |
+| Inferential statistics (SL 4.11) | [The tea test](https://eipi1null-blip.github.io/mai-lab/tea-test) | Guess the order of milk and tea yourself. Then watch 1000 guessers and decide when a result is too surprising to be luck. |
+| Inferential statistics (AHL 4.15) | [Means of samples](https://eipi1null-blip.github.io/mai-lab/sample-means) | Take samples of mountains, eruptions, waiting times or dice. Watch the distribution of the sample mean when the samples grow. |
+| Inferential statistics (AHL 4.16) | [Catch the mean](https://eipi1null-blip.github.io/mai-lab/catch-the-mean) | Take samples of mountains and draw a confidence interval for each one. Find out what “95% confidence” really means. |
+| Inferential statistics (AHL 4.18) | [Two ways to be wrong](https://eipi1null-blip.github.io/mai-lab/two-errors) | Test a climbing rope. Move the critical value, change the sample size and watch the probabilities of a Type I and a Type II error. |
+
+## How they are made
+
+* Every applet is one HTML file. It needs no installation, no account and no other files from the internet.
+* Nothing that you do in an applet is sent or stored.
+* The applets work with a mouse, with touch and with the keyboard, on a computer, a tablet or a phone.
+* Some applets open with a special example when you add its name to the address, for example `random-walk#weather` or `normal-curve#penguin`.
+
+## Data
+
+* Old Faithful: lengths of 272 eruptions (R data set `faithful`).
+* 100 Peaks of Taiwan: heights from the [list on Wikipedia](https://en.wikipedia.org/wiki/100_Peaks_of_Taiwan).
+* Penguins: mean and standard deviation of the flipper length of 151 Adelie penguins, from the [Palmer penguins](https://allisonhorst.github.io/palmerpenguins/) data (Gorman, Williams and Fraser, 2014, CC0).
+* All other numbers are examples or random numbers.
+
+This is an independent project. It is not endorsed by the International Baccalaureate Organization.
