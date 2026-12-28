@@ -35,7 +35,10 @@ main{max-width:1280px;margin:0 auto;padding:16px 18px 30px}
 .stage svg text,.plot svg text{font-family:Inter,"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Arial,sans-serif}
 svg .mt{font-family:var(--m)!important;font-style:italic}
 svg .mt tspan.up{font-style:normal}
-[data-d]{cursor:grab;touch-action:none}
+button,label,input,summary,[data-k]{touch-action:manipulation}
+button{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+[data-d],[data-d] *{touch-action:none}
+[data-d]{cursor:grab}
 [data-d]:active{cursor:grabbing}
 [data-k]{cursor:pointer}
 svg [tabindex]:focus{outline:none}
@@ -272,12 +275,17 @@ function box(F, y, h, v, o = {}) {                                              
 /* a drawing that fits its card; draw(w, h) returns SVG text. Handles have data-d="name:index", buttons in the drawing data-k="name:index". */
 class Stage {
   constructor(host, {height, draw, label = '', drag = {}, click = {}, key = {}}) {
-    this.host = q(host); this.hf = height; this.f = draw; this.dr = drag; this.ck = click; this.ky = key; this.now = null;
+    this.host = q(host); this.hf = height; this.f = draw; this.dr = drag; this.ck = click; this.ky = key; this.now = null; let tap = null, seen = false;
     const s = this.svg = document.createElementNS(NS, 'svg'); s.setAttribute('role', 'group'); s.setAttribute('aria-label', label); const t = q('h2', this.host); if (t) t.after(s); else this.host.prepend(s);
-    s.addEventListener('pointerdown', e => { const n = e.target.closest('[data-d]'); if (!n || e.button) return; const [k, i] = n.dataset.d.split(':'); this.now = [k, i]; s.setPointerCapture(e.pointerId); e.preventDefault(); n.focus({preventScroll: true}); const p = this.pt(e); this.dr[k].start?.(i, ...p); });
-    s.addEventListener('pointermove', e => { if (this.now) this.dr[this.now[0]].move(this.now[1], ...this.pt(e), e); });
-    const up = () => { if (this.now) { const [k, i] = this.now; this.now = null; this.dr[k].end?.(i); } }; s.addEventListener('pointerup', up); s.addEventListener('pointercancel', up);
-    s.addEventListener('click', e => { const n = e.target.closest('[data-k]'); if (n) { const [k, i] = n.dataset.k.split(':'); this.ck[k](i, ...this.pt(e)); } else this.ck.any?.(...this.pt(e)); });
+    /* A tap is read from pointerdown and pointerup, not from "click": a picture that is redrawn in between (an animation) would lose the click. */
+    const fire = (d, p) => { if (d) { const [k, i] = d.split(':'); this.ck[k]?.(i, ...p); } else this.ck.any?.(...p); };
+    s.addEventListener('pointerdown', e => { if (e.button || !e.isPrimary || this.now) return; const n = e.target.closest('[data-d]'); seen = true; if (!n) { tap = {id: e.pointerId, x: e.clientX, y: e.clientY, k: e.target.closest('[data-k]')?.dataset.k || ''}; return; } const [k, i] = n.dataset.d.split(':'); this.now = [k, i]; this.pid = e.pointerId; s.setPointerCapture(e.pointerId); e.preventDefault(); n.focus({preventScroll: true}); const p = this.pt(e); this.wait = true; this.dr[k].start?.(i, ...p); this.wait = false; });
+    s.addEventListener('pointermove', e => { if (this.now && e.pointerId === this.pid) this.dr[this.now[0]].move(this.now[1], ...this.pt(e), e); });
+    const up = e => { if (this.now && e.pointerId === this.pid) { const [k, i] = this.now; this.now = null; this.dr[k].end?.(i); } }; s.addEventListener('pointerup', up); s.addEventListener('pointercancel', up);
+    addEventListener('pointerup', e => { const p = tap; if (!p || e.pointerId !== p.id) return; tap = null; const n = document.elementFromPoint(e.clientX, e.clientY); if (!n || !s.contains(n)) return; const k = n.closest('[data-k]')?.dataset.k || ''; if (k === p.k && (k || Math.hypot(e.clientX - p.x, e.clientY - p.y) < 12)) fire(k, this.pt(e)); });
+    addEventListener('pointercancel', e => { if (tap && e.pointerId === tap.id) { tap = null; seen = false; } });
+    s.addEventListener('click', e => { if (seen) { seen = false; return; } fire(e.target.closest('[data-k]')?.dataset.k || '', this.pt(e)); });      /* clicks without a pointer: screen readers */
+    s.addEventListener('touchstart', e => { if (e.target.closest('[data-d]')) e.preventDefault(); }, {passive: false});
     s.addEventListener('keydown', e => {
       const n = e.target.closest('[data-d],[data-k]'); if (!n) return; const a = {ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1]}[e.key];
       if (n.dataset.d && a) { const [k, i] = n.dataset.d.split(':'); if (this.ky[k]) { this.ky[k](i, ...a); e.preventDefault(); } } else if (n.dataset.k && (e.key === 'Enter' || e.key === ' ')) { const [k, i] = n.dataset.k.split(':'); this.ck[k](i); e.preventDefault(); }
@@ -288,7 +296,8 @@ class Stage {
   fit() { const cs = getComputedStyle(this.host), w = Math.round(this.host.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)); if (w < 50 || w === this.w) return; this.w = w; this.resize(); }
   resize() { if (!this.w) return; this.h = Math.round(this.hf(this.w)); this.svg.setAttribute('viewBox', `0 0 ${this.w} ${this.h}`); this.svg.style.height = this.h + 'px'; this.draw(); }
   draw() {
-    if (!this.w) return; const a = document.activeElement, f = a && this.svg.contains(a) ? a.dataset.d ? `[data-d="${a.dataset.d}"]` : a.dataset.k ? `[data-k="${a.dataset.k}"]` : 0 : 0;
+    if (!this.w) return; if (this.wait) return void requestAnimationFrame(() => this.draw());       /* do not remove a handle while a finger lands on it: the page would scroll */
+    const a = document.activeElement, f = a && this.svg.contains(a) ? a.dataset.d ? `[data-d="${a.dataset.d}"]` : a.dataset.k ? `[data-k="${a.dataset.k}"]` : 0 : 0;
     this.svg.innerHTML = this.f(this.w, this.h, this); if (f) this.svg.querySelector(f)?.focus({preventScroll: true});
   }
 }
@@ -305,14 +314,14 @@ function slider(host, {label, min, max, step: st = 1, value, fmt = v => num(v, 4
   const api = {el: d, get value() { return v; }, set(x, fire = true) { v = clamp(+(Math.round((x - min) / st) * st + min).toFixed(8), min, max); i.value = v; o.innerHTML = fmt(v); i.setAttribute('aria-valuetext', say ? say(v) : o.textContent); i.style.setProperty('--f', (v - min) / (max - min) * 100 + '%'); if (fire) on(v); },
     limits(a, b, c = st) { min = a; max = b; st = c; Object.assign(i, {min: a, max: b, step: c}); api.set(v, false); }, off(b) { i.disabled = m.disabled = p.disabled = b; }, show(b) { d.hidden = !b; }};
   Object.assign(i, {min, max, step: st}); i.addEventListener('input', () => api.set(+i.value));
-  const hold = (b, s) => { let t; const stop = () => clearTimeout(t); b.addEventListener('pointerdown', e => { if (e.button) return; const go = w => { api.set(v + s * st); t = setTimeout(go, w, 70); }; go(420); }); for (const e of ['pointerup', 'pointerleave', 'pointercancel']) b.addEventListener(e, stop); b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); api.set(v + s * st); } }); };
+  const hold = (b, s) => { let t; const stop = () => clearTimeout(t); b.addEventListener('pointerdown', e => { if (e.button) return; const go = w => { api.set(v + s * st); t = setTimeout(go, w, 70); }; go(420); }); for (const e of ['pointerup', 'pointerleave', 'pointercancel']) b.addEventListener(e, stop); b.addEventListener('contextmenu', e => e.preventDefault()); b.addEventListener('click', e => { if (!e.detail) api.set(v + s * st); }); };                      /* detail 0: keyboard or screen reader */
   hold(m, -1); hold(p, 1); H(host).append(d); api.set(value, false); return api;
 }
 function seg(host, {label, items, value, on = () => {}}) {
   const w = mk('div', 'segw', label ? `<div class="sl">${label}</div>` : ''), d = mk('div', 'seg'); d.setAttribute('role', 'radiogroup'); if (label) d.setAttribute('aria-label', label.replace(/<[^>]+>/g, '')); w.append(d); let v;
   const b = items.map(([k, t]) => { const x = mk('button', '', t); x.type = 'button'; x.setAttribute('role', 'radio'); x.onclick = () => api.set(k); d.append(x); return x; });
-  d.addEventListener('keydown', e => { const s = {ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1}[e.key]; if (s) { e.preventDefault(); const i = (items.findIndex(z => z[0] === v) + s + items.length) % items.length; api.set(items[i][0]); b[i].focus(); } });
-  const api = {el: w, get value() { return v; }, set(k, fire = true) { v = k; b.forEach((x, i) => { const c = items[i][0] === k; x.setAttribute('aria-checked', c); x.tabIndex = c ? 0 : -1; }); if (fire) on(k); }};
+  d.addEventListener('keydown', e => { const s = {ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1}[e.key]; if (s) { e.preventDefault(); const j = items.findIndex(z => z[0] === v), i = j < 0 ? (s > 0 ? 0 : items.length - 1) : (j + s + items.length) % items.length; api.set(items[i][0]); b[i].focus(); } });
+  const api = {el: w, get value() { return v; }, set(k, fire = true) { v = k; b.forEach((x, i) => { const c = items[i][0] === k; x.setAttribute('aria-checked', c); x.tabIndex = c || (!i && !items.some(z => z[0] === k)) ? 0 : -1; }); if (fire) on(k); }};
   H(host).append(w); api.set(value, false); return api;
 }
 function toggle(host, {label, value = false, on = () => {}}) {
@@ -326,6 +335,7 @@ function ticker(f) { let id = 0, last = 0; const loop = t => { id = requestAnima
 const col = (...v) => `<span class="cv">${v.map(x => `<span>${x}</span>`).join('')}</span>`;
 const still = matchMedia('(prefers-reduced-motion:reduce)').matches;
 
+addEventListener('hashchange', () => location.reload());                        /* another #start in the same tab */
 addEventListener('DOMContentLoaded', () => { const d = q('#how'); if (d) { q('#howb').onclick = () => d.showModal(); q('#howx').onclick = () => d.close(); d.addEventListener('click', e => { if (e.target === d) d.close(); }); } });
 
 </script>
@@ -355,7 +365,7 @@ function scene(W, Hh) {
   const x0 = Math.min(...q2.map(p => p[0])), x1 = Math.max(...q2.map(p => p[0])), y0 = Math.min(...q2.map(p => p[1])), y1 = Math.max(...q2.map(p => p[1])), S = Math.min((W - 84) / (x1 - x0), (Hh - 74) / (y1 - y0), 92), ox = W / 2 - (x0 + x1) / 2 * S, oy = Hh / 2 - (y0 + y1) / 2 * S;
   const P = p => { const [x, y] = P3(p); return [ox + x * S, oy + y * S]; }, ln = (p, r, o) => LN(...P(p), ...P(r), o), ar = (p, r, o) => arrow(...P(p), ...P(r), o), lab = (p, s, c, dx = 0, dy = 0, z = 21) => { const [x, y] = P(p); return TX(x + dx, y + dy, s, {m: 1, b: 1, z, c, halo: true, 'pointer-events': 'none'}); };
   const out = (p, m = 17) => { const [x, y] = P3(p), l = Math.hypot(x, y) || 1; return [x / l * m, y / l * m + 6]; };
-  let s = RC(0, 0, W, Hh, {fill: '#f8fafc', 'data-d': 'view:0', style: 'cursor:move'}), O = [0, 0, 0]; const g = bolt ? 5 : 4;
+  let s = RC(0, 0, W, Hh, {fill: '#f8fafc'}), O = [0, 0, 0]; const g = bolt ? 5 : 4;
   for (let i = -g; i <= g; i++) s += ln([i, -g, 0], [i, g, 0], {stroke: '#e3e8ee', 'stroke-width': 1, 'pointer-events': 'none'}) + ln([-g, i, 0], [g, i, 0], {stroke: '#e3e8ee', 'stroke-width': 1, 'pointer-events': 'none'});
   const quad = PT(pl([O, a, ad(a, b), b].map(P), 1), {fill: C3, opacity: .16, 'pointer-events': 'none'}) + PT(pl([O, a, ad(a, b), b].map(P), 1), {stroke: C3, 'stroke-width': 1.5, 'stroke-dasharray': '5 5', 'pointer-events': 'none'});
   if (bolt) {
@@ -375,7 +385,7 @@ function scene(W, Hh) {
   if (L3(a)) s += lab(a, 'v', '#1d4f69', ...out(a)); if (L3(b)) s += lab(b, 'w', '#35591e', ...out(b)); if (nl > 1e-9) { const [dx, dy] = out(nn, 22); s += lab(nn, 'v<tspan class="up"> × </tspan>w', 'var(--hotd)', dx, dy); }
   return s;
 }
-const T = new Stage('#s3', {label: 'Three vectors in space', height: x => tall(x, 420, 620, .92, 300), draw: scene, drag: {view: {start: (i, x, y) => { from = [x, y, yaw, pit]; }, move: (i, x, y) => { yaw = from[2] + (x - from[0]) * .009; pit = clamp(from[3] + (y - from[1]) * .008, -1.4, 1.5); T.draw(); }}}});
+const T = new Stage('#s3', {label: 'Three vectors in space', height: x => tall(x, 420, 620, .92, 300), draw: (W, h) => G(scene(W, h), {'data-d': 'view:0', style: 'cursor:move'}), drag: {view: {start: (i, x, y) => { from = [x, y, yaw, pit]; }, move: (i, x, y) => { yaw = from[2] + (x - from[0]) * .009; pit = clamp(from[3] + (y - from[1]) * .008, -1.4, 1.5); T.draw(); }}}});
 function all() {
   const bolt = mode === 'bolt', n = X3(v, w), nl = L3(n), a = ang(v, w), sq = z => { const r = Math.sqrt(z); return Math.abs(r - Math.round(r)) < 1e-9 ? num(r) : `√<span style="display:inline-block;line-height:1;border-top:2px solid;padding-top:2px">${z}</span> ≈ ${sf(r)}`; };
   if (bolt) {

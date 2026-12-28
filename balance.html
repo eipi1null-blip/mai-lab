@@ -35,7 +35,10 @@ main{max-width:1280px;margin:0 auto;padding:16px 18px 30px}
 .stage svg text,.plot svg text{font-family:Inter,"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Arial,sans-serif}
 svg .mt{font-family:var(--m)!important;font-style:italic}
 svg .mt tspan.up{font-style:normal}
-[data-d]{cursor:grab;touch-action:none}
+button,label,input,summary,[data-k]{touch-action:manipulation}
+button{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+[data-d],[data-d] *{touch-action:none}
+[data-d]{cursor:grab}
 [data-d]:active{cursor:grabbing}
 [data-k]{cursor:pointer}
 svg [tabindex]:focus{outline:none}
@@ -268,12 +271,17 @@ function box(F, y, h, v, o = {}) {                                              
 /* a drawing that fits its card; draw(w, h) returns SVG text. Handles have data-d="name:index", buttons in the drawing data-k="name:index". */
 class Stage {
   constructor(host, {height, draw, label = '', drag = {}, click = {}, key = {}}) {
-    this.host = q(host); this.hf = height; this.f = draw; this.dr = drag; this.ck = click; this.ky = key; this.now = null;
+    this.host = q(host); this.hf = height; this.f = draw; this.dr = drag; this.ck = click; this.ky = key; this.now = null; let tap = null, seen = false;
     const s = this.svg = document.createElementNS(NS, 'svg'); s.setAttribute('role', 'group'); s.setAttribute('aria-label', label); const t = q('h2', this.host); if (t) t.after(s); else this.host.prepend(s);
-    s.addEventListener('pointerdown', e => { const n = e.target.closest('[data-d]'); if (!n || e.button) return; const [k, i] = n.dataset.d.split(':'); this.now = [k, i]; s.setPointerCapture(e.pointerId); e.preventDefault(); n.focus({preventScroll: true}); const p = this.pt(e); this.dr[k].start?.(i, ...p); });
-    s.addEventListener('pointermove', e => { if (this.now) this.dr[this.now[0]].move(this.now[1], ...this.pt(e), e); });
-    const up = () => { if (this.now) { const [k, i] = this.now; this.now = null; this.dr[k].end?.(i); } }; s.addEventListener('pointerup', up); s.addEventListener('pointercancel', up);
-    s.addEventListener('click', e => { const n = e.target.closest('[data-k]'); if (n) { const [k, i] = n.dataset.k.split(':'); this.ck[k](i, ...this.pt(e)); } else this.ck.any?.(...this.pt(e)); });
+    /* A tap is read from pointerdown and pointerup, not from "click": a picture that is redrawn in between (an animation) would lose the click. */
+    const fire = (d, p) => { if (d) { const [k, i] = d.split(':'); this.ck[k]?.(i, ...p); } else this.ck.any?.(...p); };
+    s.addEventListener('pointerdown', e => { if (e.button || !e.isPrimary || this.now) return; const n = e.target.closest('[data-d]'); seen = true; if (!n) { tap = {id: e.pointerId, x: e.clientX, y: e.clientY, k: e.target.closest('[data-k]')?.dataset.k || ''}; return; } const [k, i] = n.dataset.d.split(':'); this.now = [k, i]; this.pid = e.pointerId; s.setPointerCapture(e.pointerId); e.preventDefault(); n.focus({preventScroll: true}); const p = this.pt(e); this.wait = true; this.dr[k].start?.(i, ...p); this.wait = false; });
+    s.addEventListener('pointermove', e => { if (this.now && e.pointerId === this.pid) this.dr[this.now[0]].move(this.now[1], ...this.pt(e), e); });
+    const up = e => { if (this.now && e.pointerId === this.pid) { const [k, i] = this.now; this.now = null; this.dr[k].end?.(i); } }; s.addEventListener('pointerup', up); s.addEventListener('pointercancel', up);
+    addEventListener('pointerup', e => { const p = tap; if (!p || e.pointerId !== p.id) return; tap = null; const n = document.elementFromPoint(e.clientX, e.clientY); if (!n || !s.contains(n)) return; const k = n.closest('[data-k]')?.dataset.k || ''; if (k === p.k && (k || Math.hypot(e.clientX - p.x, e.clientY - p.y) < 12)) fire(k, this.pt(e)); });
+    addEventListener('pointercancel', e => { if (tap && e.pointerId === tap.id) { tap = null; seen = false; } });
+    s.addEventListener('click', e => { if (seen) { seen = false; return; } fire(e.target.closest('[data-k]')?.dataset.k || '', this.pt(e)); });      /* clicks without a pointer: screen readers */
+    s.addEventListener('touchstart', e => { if (e.target.closest('[data-d]')) e.preventDefault(); }, {passive: false});
     s.addEventListener('keydown', e => {
       const n = e.target.closest('[data-d],[data-k]'); if (!n) return; const a = {ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1]}[e.key];
       if (n.dataset.d && a) { const [k, i] = n.dataset.d.split(':'); if (this.ky[k]) { this.ky[k](i, ...a); e.preventDefault(); } } else if (n.dataset.k && (e.key === 'Enter' || e.key === ' ')) { const [k, i] = n.dataset.k.split(':'); this.ck[k](i); e.preventDefault(); }
@@ -284,7 +292,8 @@ class Stage {
   fit() { const cs = getComputedStyle(this.host), w = Math.round(this.host.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)); if (w < 50 || w === this.w) return; this.w = w; this.resize(); }
   resize() { if (!this.w) return; this.h = Math.round(this.hf(this.w)); this.svg.setAttribute('viewBox', `0 0 ${this.w} ${this.h}`); this.svg.style.height = this.h + 'px'; this.draw(); }
   draw() {
-    if (!this.w) return; const a = document.activeElement, f = a && this.svg.contains(a) ? a.dataset.d ? `[data-d="${a.dataset.d}"]` : a.dataset.k ? `[data-k="${a.dataset.k}"]` : 0 : 0;
+    if (!this.w) return; if (this.wait) return void requestAnimationFrame(() => this.draw());       /* do not remove a handle while a finger lands on it: the page would scroll */
+    const a = document.activeElement, f = a && this.svg.contains(a) ? a.dataset.d ? `[data-d="${a.dataset.d}"]` : a.dataset.k ? `[data-k="${a.dataset.k}"]` : 0 : 0;
     this.svg.innerHTML = this.f(this.w, this.h, this); if (f) this.svg.querySelector(f)?.focus({preventScroll: true});
   }
 }
@@ -301,14 +310,14 @@ function slider(host, {label, min, max, step: st = 1, value, fmt = v => num(v, 4
   const api = {el: d, get value() { return v; }, set(x, fire = true) { v = clamp(+(Math.round((x - min) / st) * st + min).toFixed(8), min, max); i.value = v; o.innerHTML = fmt(v); i.setAttribute('aria-valuetext', say ? say(v) : o.textContent); i.style.setProperty('--f', (v - min) / (max - min) * 100 + '%'); if (fire) on(v); },
     limits(a, b, c = st) { min = a; max = b; st = c; Object.assign(i, {min: a, max: b, step: c}); api.set(v, false); }, off(b) { i.disabled = m.disabled = p.disabled = b; }, show(b) { d.hidden = !b; }};
   Object.assign(i, {min, max, step: st}); i.addEventListener('input', () => api.set(+i.value));
-  const hold = (b, s) => { let t; const stop = () => clearTimeout(t); b.addEventListener('pointerdown', e => { if (e.button) return; const go = w => { api.set(v + s * st); t = setTimeout(go, w, 70); }; go(420); }); for (const e of ['pointerup', 'pointerleave', 'pointercancel']) b.addEventListener(e, stop); b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); api.set(v + s * st); } }); };
+  const hold = (b, s) => { let t; const stop = () => clearTimeout(t); b.addEventListener('pointerdown', e => { if (e.button) return; const go = w => { api.set(v + s * st); t = setTimeout(go, w, 70); }; go(420); }); for (const e of ['pointerup', 'pointerleave', 'pointercancel']) b.addEventListener(e, stop); b.addEventListener('contextmenu', e => e.preventDefault()); b.addEventListener('click', e => { if (!e.detail) api.set(v + s * st); }); };                      /* detail 0: keyboard or screen reader */
   hold(m, -1); hold(p, 1); H(host).append(d); api.set(value, false); return api;
 }
 function seg(host, {label, items, value, on = () => {}}) {
   const w = mk('div', 'segw', label ? `<div class="sl">${label}</div>` : ''), d = mk('div', 'seg'); d.setAttribute('role', 'radiogroup'); if (label) d.setAttribute('aria-label', label.replace(/<[^>]+>/g, '')); w.append(d); let v;
   const b = items.map(([k, t]) => { const x = mk('button', '', t); x.type = 'button'; x.setAttribute('role', 'radio'); x.onclick = () => api.set(k); d.append(x); return x; });
-  d.addEventListener('keydown', e => { const s = {ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1}[e.key]; if (s) { e.preventDefault(); const i = (items.findIndex(z => z[0] === v) + s + items.length) % items.length; api.set(items[i][0]); b[i].focus(); } });
-  const api = {el: w, get value() { return v; }, set(k, fire = true) { v = k; b.forEach((x, i) => { const c = items[i][0] === k; x.setAttribute('aria-checked', c); x.tabIndex = c ? 0 : -1; }); if (fire) on(k); }};
+  d.addEventListener('keydown', e => { const s = {ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1}[e.key]; if (s) { e.preventDefault(); const j = items.findIndex(z => z[0] === v), i = j < 0 ? (s > 0 ? 0 : items.length - 1) : (j + s + items.length) % items.length; api.set(items[i][0]); b[i].focus(); } });
+  const api = {el: w, get value() { return v; }, set(k, fire = true) { v = k; b.forEach((x, i) => { const c = items[i][0] === k; x.setAttribute('aria-checked', c); x.tabIndex = c || (!i && !items.some(z => z[0] === k)) ? 0 : -1; }); if (fire) on(k); }};
   H(host).append(w); api.set(value, false); return api;
 }
 function toggle(host, {label, value = false, on = () => {}}) {
@@ -322,6 +331,7 @@ function ticker(f) { let id = 0, last = 0; const loop = t => { id = requestAnima
 const col = (...v) => `<span class="cv">${v.map(x => `<span>${x}</span>`).join('')}</span>`;
 const still = matchMedia('(prefers-reduced-motion:reduce)').matches;
 
+addEventListener('hashchange', () => location.reload());                        /* another #start in the same tab */
 addEventListener('DOMContentLoaded', () => { const d = q('#how'); if (d) { q('#howb').onclick = () => d.showModal(); q('#howx').onclick = () => d.close(); d.addEventListener('click', e => { if (e.target === d) d.close(); }); } });
 
 </script>
@@ -333,21 +343,21 @@ const D = {
   fares: {v: [85, 110, 125, 140, 155, 170, 195, 260], L: 400, s: 5, lab: 'fare (NT$)', add: [0, 100, 5], hint: 'The fares of eight taxi trips.'},
   own: {v: [2, 5, 6, 9, 13], L: 20, s: .5, lab: 'value', add: [0, 6, .5], hint: 'Your own values.'}
 };
-let set = 'pay', v = [...D.pay.v], piv = 1500, found = false, auto = false, sel = 9, a = 0, b = 1, band = false, me = false, bx = false;
-const nw = () => v.map(x => +(b * x + a).toFixed(6)), Lm = () => { const L = D[set].L, m = Math.max(...nw()); return [L, 2 * L, 4 * L, 8 * L].find(x => m <= x + 1e-9) || 8 * L; }, chg = () => a !== 0 || b !== 1;
+let set = 'pay', v = [...D.pay.v], piv = 1500, found = false, auto = false, sel = 9, a = 0, b = 1, band = false, me = false, bx = false, frz = 0, af = false;
+const nw = () => v.map(x => +(b * x + a).toFixed(6)), mxv = () => D[set].L * (set === 'pay' ? 2 : 1), Lm = () => { if (frz) return frz; const L = D[set].L, m = Math.max(...nw()); return [L, 2 * L, 4 * L, 8 * L].find(x => m <= x + 1e-9) || 8 * L; }, chg = () => a !== 0 || b !== 1;
 const k1 = kpi('#k', 'Mean <span class="m" style="text-decoration:overline">x</span>', 'h'), k2 = kpi('#k', 'Median', 'a'), k3 = kpi('#k', 'Standard deviation <span class="m">σ</span>'), k4 = kpi('#k', 'Interquartile range');
 const ds = seg('#c', {label: 'Values', items: [['pay', 'Earnings'], ['pema', 'Pema'], ['tashi', 'Tashi'], ['fares', 'Taxi fares'], ['own', 'My own']], value: set, on: load});
 const ss = slider('#c', {label: 'Selected value', min: 0, max: 6000, step: 10, value: 2600, fmt: x => num(x), on: x => { v[sel] = x; moved(); }});
 btns('#c', [['Add a value', () => { if (v.length > 29) return; v.push(+(Math.round(mean(v) / D[set].s) * D[set].s).toFixed(6)); sel = v.length - 1; moved(); }, 'g'], ['Remove', () => { if (v.length < 3) return; v.splice(sel, 1); sel = Math.min(sel, v.length - 1); moved(); }, 'g'], ['Reset', () => load(set), 'g']]);
-const au = toggle('#v', {label: 'Keep the support at the mean', on: x => { auto = x; found = x || found; all(); }}); toggle('#v', {label: 'Show the median', on: x => { me = x; all(); }}); const sg = toggle('#v', {label: 'Show one standard deviation on each side', on: x => { band = x; all(); }}); toggle('#v', {label: 'Show the box plot', on: x => { bx = x; S.resize(); all(); }});
+const au = toggle('#v', {label: 'Keep the support at the mean', on: x => { af = false; auto = x; found = x || found; all(); }}); toggle('#v', {label: 'Show the median', on: x => { me = x; all(); }}); const sg = toggle('#v', {label: 'Show one standard deviation on each side', on: x => { band = x; all(); }}); toggle('#v', {label: 'Show the box plot', on: x => { bx = x; S.resize(); all(); }});
 const as = slider('#ct', {label: 'Add to every value', min: 0, max: 200, step: 10, value: 0, fmt: x => '+ ' + num(x), on: x => { a = x; all(); }}), bs = slider('#ct', {label: 'Multiply every value by', min: .5, max: 2, step: .05, value: 1, fmt: x => '× ' + num(x), on: x => { b = x; all(); }});
 function moved() { if (!auto) found = Math.abs(piv - mean(nw())) < 1e-6; ss.set(v[sel], false); all(); }
-function load(k) { const d = D[k]; set = k; v = [...d.v]; sel = v.indexOf(Math.max(...v)); a = 0; b = 1; piv = +(d.L / 2).toFixed(3); if (Math.abs(piv - mean(v)) < d.L * .03) piv = d.L * .3; found = auto; ss.limits(0, d.L * (k === 'pay' ? 2 : 1), d.s); ss.set(v[sel], false); if (d.add) as.limits(...d.add); as.set(0, false); bs.set(1, false); q('#ch').style.display = d.fix ? 'none' : ''; q('#hi').textContent = d.hint; if (k === 'fares' && !auto) { auto = found = true; au.set(true, false); } S.resize(); all(); }
+function load(k) { const d = D[k]; set = k; if (af && k !== 'fares') { af = auto = false; au.set(false, false); } v = [...d.v]; sel = v.indexOf(Math.max(...v)); a = 0; b = 1; piv = +(d.L / 2).toFixed(3); if (Math.abs(piv - mean(v)) < d.L * .03) piv = d.L * .3; found = auto; ss.limits(0, mxv(), d.s); ss.set(v[sel], false); if (d.add) as.limits(...d.add); as.set(0, false); bs.set(1, false); q('#ch').style.display = d.fix ? 'none' : ''; q('#hi').textContent = d.hint; if (k === 'fares' && !auto) { af = auto = found = true; au.set(true, false); } S.resize(); all(); }
 const snap = x => { const m = mean(nw()); if (Math.abs(x - m) < Lm() * .008) { found = true; return m; } found = false; return x; };
 let F, last = 0;
 const S = new Stage('#g', {label: 'Values on a ruler', height: w => (w < 620 ? 300 : clamp(innerHeight - 420, 330, 400)) + (bx ? 60 : 0),
-  drag: {d: {start: i => { sel = +i; ss.set(v[sel], false); }, move: (i, x) => { const s = D[set].s; v[i] = clamp(+(Math.round((F.ix(x) - a) / b / s) * s).toFixed(6), 0, D[set].L); moved(); }}, p: {start: () => { if (auto) { auto = false; au.set(false, false); } }, move: (i, x) => { piv = snap(clamp(F.ix(x), 0, Lm())); all(); }}},
-  key: {d: (i, x) => { sel = +i; v[i] = clamp(v[i] + x * D[set].s, 0, D[set].L); moved(); }, p: (i, x) => { if (auto) { auto = false; au.set(false, false); } const m = mean(nw()), s = Lm() / 100, n = piv + x * s; piv = (piv - m) * (n - m) < 0 || Math.abs(n - m) < s / 2 ? (found = true, m) : (found = Math.abs(n - m) < 1e-9, clamp(n, 0, Lm())); all(); }},
+  drag: {d: {start: i => { sel = +i; ss.set(v[sel], false); frz = Lm(); /* the scale stays the same during a drag */ }, move: (i, x) => { const s = D[set].s; v[i] = clamp(+(Math.round((F.ix(x) - a) / b / s) * s).toFixed(6), 0, Math.min(mxv(), Math.floor((frz - a) / b / s + 1e-9) * s)); moved(); }, end: () => { frz = 0; all(); }}, p: {start: () => { if (auto) { auto = false; au.set(false, false); } }, move: (i, x) => { piv = snap(clamp(F.ix(x), 0, Lm())); all(); }}},
+  key: {d: (i, x) => { sel = +i; v[i] = clamp(v[i] + x * D[set].s, 0, mxv()); moved(); }, p: (i, x) => { if (auto) { auto = false; au.set(false, false); } const m = mean(nw()), s = Lm() / 100, n = piv + x * s; piv = (piv - m) * (n - m) < 0 || Math.abs(n - m) < s / 2 ? (found = true, m) : (found = Math.abs(n - m) < 1e-9, clamp(n, 0, Lm())); all(); }},
   draw(w, h) {
     const L = Lm(), y = nw(), m = mean(y), p = auto ? m : piv, H = h - (bx ? 60 : 0), R = w < 620 ? 8 : 10.5, ry = H - 118, rh = 40; F = frame({l: 36, r: w - 36, t: 10, b: ry, x: [0, L], y: [0, 1]}); const px = F.X(p), arm = Math.max(px - F.l, F.r - px), lim = Math.atan(Math.min(38, H * .11) / arm) * 180 / Math.PI, ang = Math.abs(m - p) < 1e-9 ? 0 : lim * Math.tanh((m - p) / L * 9), rot = G2 => G(G2, {transform: `rotate(${f1(ang * 100) / 100} ${f1(px)} ${ry + rh})`});
     const pile = q2 => { const lv = []; return range(q2.length).sort((i, j) => q2[i] - q2[j] || i - j).reduce((o, i) => { const x = F.X(q2[i]); let k = 0; while (lv[k] !== undefined && x - lv[k] < 2 * R - .5) k++; lv[k] = x; o[i] = [x, ry - R - 2 - k * (2 * R + 1)]; return o; }, []); };

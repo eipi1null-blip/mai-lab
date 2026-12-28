@@ -34,7 +34,10 @@ main{max-width:1280px;margin:0 auto;padding:16px 18px 30px}
 .stage svg text,.plot svg text{font-family:Inter,"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Arial,sans-serif}
 svg .mt{font-family:var(--m)!important;font-style:italic}
 svg .mt tspan.up{font-style:normal}
-[data-d]{cursor:grab;touch-action:none}
+button,label,input,summary,[data-k]{touch-action:manipulation}
+button{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+[data-d],[data-d] *{touch-action:none}
+[data-d]{cursor:grab}
 [data-d]:active{cursor:grabbing}
 [data-k]{cursor:pointer}
 svg [tabindex]:focus{outline:none}

@@ -35,7 +35,10 @@ main{max-width:1280px;margin:0 auto;padding:16px 18px 30px}
 .stage svg text,.plot svg text{font-family:Inter,"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Arial,sans-serif}
 svg .mt{font-family:var(--m)!important;font-style:italic}
 svg .mt tspan.up{font-style:normal}
-[data-d]{cursor:grab;touch-action:none}
+button,label,input,summary,[data-k]{touch-action:manipulation}
+button{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+[data-d],[data-d] *{touch-action:none}
+[data-d]{cursor:grab}
 [data-d]:active{cursor:grabbing}
 [data-k]{cursor:pointer}
 svg [tabindex]:focus{outline:none}
@@ -268,12 +271,17 @@ function box(F, y, h, v, o = {}) {                                              
 /* a drawing that fits its card; draw(w, h) returns SVG text. Handles have data-d="name:index", buttons in the drawing data-k="name:index". */
 class Stage {
   constructor(host, {height, draw, label = '', drag = {}, click = {}, key = {}}) {
-    this.host = q(host); this.hf = height; this.f = draw; this.dr = drag; this.ck = click; this.ky = key; this.now = null;
+    this.host = q(host); this.hf = height; this.f = draw; this.dr = drag; this.ck = click; this.ky = key; this.now = null; let tap = null, seen = false;
     const s = this.svg = document.createElementNS(NS, 'svg'); s.setAttribute('role', 'group'); s.setAttribute('aria-label', label); const t = q('h2', this.host); if (t) t.after(s); else this.host.prepend(s);
-    s.addEventListener('pointerdown', e => { const n = e.target.closest('[data-d]'); if (!n || e.button) return; const [k, i] = n.dataset.d.split(':'); this.now = [k, i]; s.setPointerCapture(e.pointerId); e.preventDefault(); n.focus({preventScroll: true}); const p = this.pt(e); this.dr[k].start?.(i, ...p); });
-    s.addEventListener('pointermove', e => { if (this.now) this.dr[this.now[0]].move(this.now[1], ...this.pt(e), e); });
-    const up = () => { if (this.now) { const [k, i] = this.now; this.now = null; this.dr[k].end?.(i); } }; s.addEventListener('pointerup', up); s.addEventListener('pointercancel', up);
-    s.addEventListener('click', e => { const n = e.target.closest('[data-k]'); if (n) { const [k, i] = n.dataset.k.split(':'); this.ck[k](i, ...this.pt(e)); } else this.ck.any?.(...this.pt(e)); });
+    /* A tap is read from pointerdown and pointerup, not from "click": a picture that is redrawn in between (an animation) would lose the click. */
+    const fire = (d, p) => { if (d) { const [k, i] = d.split(':'); this.ck[k]?.(i, ...p); } else this.ck.any?.(...p); };
+    s.addEventListener('pointerdown', e => { if (e.button || !e.isPrimary || this.now) return; const n = e.target.closest('[data-d]'); seen = true; if (!n) { tap = {id: e.pointerId, x: e.clientX, y: e.clientY, k: e.target.closest('[data-k]')?.dataset.k || ''}; return; } const [k, i] = n.dataset.d.split(':'); this.now = [k, i]; this.pid = e.pointerId; s.setPointerCapture(e.pointerId); e.preventDefault(); n.focus({preventScroll: true}); const p = this.pt(e); this.wait = true; this.dr[k].start?.(i, ...p); this.wait = false; });
+    s.addEventListener('pointermove', e => { if (this.now && e.pointerId === this.pid) this.dr[this.now[0]].move(this.now[1], ...this.pt(e), e); });
+    const up = e => { if (this.now && e.pointerId === this.pid) { const [k, i] = this.now; this.now = null; this.dr[k].end?.(i); } }; s.addEventListener('pointerup', up); s.addEventListener('pointercancel', up);
+    addEventListener('pointerup', e => { const p = tap; if (!p || e.pointerId !== p.id) return; tap = null; const n = document.elementFromPoint(e.clientX, e.clientY); if (!n || !s.contains(n)) return; const k = n.closest('[data-k]')?.dataset.k || ''; if (k === p.k && (k || Math.hypot(e.clientX - p.x, e.clientY - p.y) < 12)) fire(k, this.pt(e)); });
+    addEventListener('pointercancel', e => { if (tap && e.pointerId === tap.id) { tap = null; seen = false; } });
+    s.addEventListener('click', e => { if (seen) { seen = false; return; } fire(e.target.closest('[data-k]')?.dataset.k || '', this.pt(e)); });      /* clicks without a pointer: screen readers */
+    s.addEventListener('touchstart', e => { if (e.target.closest('[data-d]')) e.preventDefault(); }, {passive: false});
     s.addEventListener('keydown', e => {
       const n = e.target.closest('[data-d],[data-k]'); if (!n) return; const a = {ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1]}[e.key];
       if (n.dataset.d && a) { const [k, i] = n.dataset.d.split(':'); if (this.ky[k]) { this.ky[k](i, ...a); e.preventDefault(); } } else if (n.dataset.k && (e.key === 'Enter' || e.key === ' ')) { const [k, i] = n.dataset.k.split(':'); this.ck[k](i); e.preventDefault(); }
@@ -284,7 +292,8 @@ class Stage {
   fit() { const cs = getComputedStyle(this.host), w = Math.round(this.host.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)); if (w < 50 || w === this.w) return; this.w = w; this.resize(); }
   resize() { if (!this.w) return; this.h = Math.round(this.hf(this.w)); this.svg.setAttribute('viewBox', `0 0 ${this.w} ${this.h}`); this.svg.style.height = this.h + 'px'; this.draw(); }
   draw() {
-    if (!this.w) return; const a = document.activeElement, f = a && this.svg.contains(a) ? a.dataset.d ? `[data-d="${a.dataset.d}"]` : a.dataset.k ? `[data-k="${a.dataset.k}"]` : 0 : 0;
+    if (!this.w) return; if (this.wait) return void requestAnimationFrame(() => this.draw());       /* do not remove a handle while a finger lands on it: the page would scroll */
+    const a = document.activeElement, f = a && this.svg.contains(a) ? a.dataset.d ? `[data-d="${a.dataset.d}"]` : a.dataset.k ? `[data-k="${a.dataset.k}"]` : 0 : 0;
     this.svg.innerHTML = this.f(this.w, this.h, this); if (f) this.svg.querySelector(f)?.focus({preventScroll: true});
   }
 }
@@ -301,14 +310,14 @@ function slider(host, {label, min, max, step: st = 1, value, fmt = v => num(v, 4
   const api = {el: d, get value() { return v; }, set(x, fire = true) { v = clamp(+(Math.round((x - min) / st) * st + min).toFixed(8), min, max); i.value = v; o.innerHTML = fmt(v); i.setAttribute('aria-valuetext', say ? say(v) : o.textContent); i.style.setProperty('--f', (v - min) / (max - min) * 100 + '%'); if (fire) on(v); },
     limits(a, b, c = st) { min = a; max = b; st = c; Object.assign(i, {min: a, max: b, step: c}); api.set(v, false); }, off(b) { i.disabled = m.disabled = p.disabled = b; }, show(b) { d.hidden = !b; }};
   Object.assign(i, {min, max, step: st}); i.addEventListener('input', () => api.set(+i.value));
-  const hold = (b, s) => { let t; const stop = () => clearTimeout(t); b.addEventListener('pointerdown', e => { if (e.button) return; const go = w => { api.set(v + s * st); t = setTimeout(go, w, 70); }; go(420); }); for (const e of ['pointerup', 'pointerleave', 'pointercancel']) b.addEventListener(e, stop); b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); api.set(v + s * st); } }); };
+  const hold = (b, s) => { let t; const stop = () => clearTimeout(t); b.addEventListener('pointerdown', e => { if (e.button) return; const go = w => { api.set(v + s * st); t = setTimeout(go, w, 70); }; go(420); }); for (const e of ['pointerup', 'pointerleave', 'pointercancel']) b.addEventListener(e, stop); b.addEventListener('contextmenu', e => e.preventDefault()); b.addEventListener('click', e => { if (!e.detail) api.set(v + s * st); }); };                      /* detail 0: keyboard or screen reader */
   hold(m, -1); hold(p, 1); H(host).append(d); api.set(value, false); return api;
 }
 function seg(host, {label, items, value, on = () => {}}) {
   const w = mk('div', 'segw', label ? `<div class="sl">${label}</div>` : ''), d = mk('div', 'seg'); d.setAttribute('role', 'radiogroup'); if (label) d.setAttribute('aria-label', label.replace(/<[^>]+>/g, '')); w.append(d); let v;
   const b = items.map(([k, t]) => { const x = mk('button', '', t); x.type = 'button'; x.setAttribute('role', 'radio'); x.onclick = () => api.set(k); d.append(x); return x; });
-  d.addEventListener('keydown', e => { const s = {ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1}[e.key]; if (s) { e.preventDefault(); const i = (items.findIndex(z => z[0] === v) + s + items.length) % items.length; api.set(items[i][0]); b[i].focus(); } });
-  const api = {el: w, get value() { return v; }, set(k, fire = true) { v = k; b.forEach((x, i) => { const c = items[i][0] === k; x.setAttribute('aria-checked', c); x.tabIndex = c ? 0 : -1; }); if (fire) on(k); }};
+  d.addEventListener('keydown', e => { const s = {ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1}[e.key]; if (s) { e.preventDefault(); const j = items.findIndex(z => z[0] === v), i = j < 0 ? (s > 0 ? 0 : items.length - 1) : (j + s + items.length) % items.length; api.set(items[i][0]); b[i].focus(); } });
+  const api = {el: w, get value() { return v; }, set(k, fire = true) { v = k; b.forEach((x, i) => { const c = items[i][0] === k; x.setAttribute('aria-checked', c); x.tabIndex = c || (!i && !items.some(z => z[0] === k)) ? 0 : -1; }); if (fire) on(k); }};
   H(host).append(w); api.set(value, false); return api;
 }
 function toggle(host, {label, value = false, on = () => {}}) {
@@ -322,21 +331,25 @@ function ticker(f) { let id = 0, last = 0; const loop = t => { id = requestAnima
 const col = (...v) => `<span class="cv">${v.map(x => `<span>${x}</span>`).join('')}</span>`;
 const still = matchMedia('(prefers-reduced-motion:reduce)').matches;
 
+addEventListener('hashchange', () => location.reload());                        /* another #start in the same tab */
 addEventListener('DOMContentLoaded', () => { const d = q('#how'); if (d) { q('#howb').onclick = () => d.showModal(); q('#howx').onclick = () => d.close(); d.addEventListener('click', e => { if (e.target === d) d.close(); }); } });
 
 </script>
 <script>
-let lam = 3, len = 1, kind = 'rand', th = false, bin = 0, T = 0, ev = [], next = 0, C = [], cars = [], burst = [], gs = 0, N = 0, s1 = 0, s2 = 0, base = 0;
+let lam = 3, len = 1, kind = 'rand', th = false, bin = 0, T = 0, ev = [], C = [], cars = [], fut = [], past = 0, burst = [], gs = 0, N = 0, s1 = 0, s2 = 0, base = 0;
 const gap = () => kind === 'reg' ? Math.max(.02, (1 + .16 * rnorm()) / lam) : rexp(1 / lam), m = () => lam * len;
 /* time of the next car; in groups: about three cars directly one after the other */
 function nxt(t) { if (kind !== 'grp') return t + gap(); while (!burst.length || gs <= burst[0]) { const k = ri(1, 5); for (let i = 0; i < k; i++) burst.push(gs + i * .035); burst.sort((a, b) => a - b); gs += rexp(3 / lam); } return burst.shift(); }
 function count(from, to) { let k = 0; for (const e of ev) if (e >= from && e < to) k++; return k; }
 function add(k) { C[k] = (C[k] || 0) + 1; N++; s1 += k; s2 += k * k; }
-function reset() { T = 0; ev = []; burst = []; C = []; cars = []; N = s1 = s2 = 0; base = 0; gs = rexp(3 / lam); next = nxt(0); run.stop(); if (bp) bp.textContent = 'Watch 10 minutes'; }
-function advance(to, show) { const a = T; while (next < to) { ev.push(next); if (show) cars.push({t: next, y: ri(0, 1), c: ri(0, 4)}); next = nxt(next); } for (let k = Math.floor(a / len + 1e-9) + 1; k * len <= to + 1e-9; k++) add(count((k - 1) * len, k * len)); T = to; }
+/* the next cars are known a little earlier, so that they can drive into the picture */
+const sp = () => Math.max(.9, 1.1 * len), fill = t => { while (!fut.length || fut[fut.length - 1].t < t) fut.push({t: nxt(fut.length ? fut[fut.length - 1].t : past), y: ri(0, 1), c: ri(0, 4)}); };
+const lab10 = more => `Watch ${num(10 * len)} ${more ? 'more minutes' : 'minutes'}`;
+function reset() { T = 0; ev = []; burst = []; fut = []; past = 0; C = []; cars = []; N = s1 = s2 = 0; base = 0; gs = rexp(3 / lam); run.stop(); if (bp) bp.textContent = lab10(); }
+function advance(to, show) { const a = T; fill(to); while (fut.length && fut[0].t < to) { const c = fut.shift(); past = c.t; ev.push(c.t); if (show) cars.push(c); } cars = cars.filter(c => to - c.t < sp()); for (let k = Math.floor(a / len + 1e-9) + 1; k * len <= to + 1e-9; k++) add(count((k - 1) * len, k * len)); T = to; }
 const W10 = () => 10 * len; let stop = 0;
-const run = ticker(dt => { const to = Math.min(stop, T + dt * Math.max(.9, 1.1 * len)); advance(to, true); if (T >= stop - 1e-9) { T = stop; run.stop(); bp.textContent = 'Watch 10 more'; all(); } else { S.draw(); B.draw(); kp(); } });
-let bp = null; const bs = btns('#p', [['Watch 10 minutes', () => { if (run.on) { run.stop(); bp.textContent = 'Go on'; return; } if (T >= stop - 1e-9) { base = T; ev = ev.filter(e => e >= T); stop = T + W10(); } if (still) { advance(stop, false); all(); return; } bp.textContent = 'Pause'; run.start(); }], ['+ 1000 intervals', () => { run.stop(); const from = Math.ceil(T / len - 1e-9) * len; advance(from, false); const end = from + 1000 * len; ev = ev.filter(e => e >= from); let t = from; while (t < end - 1e-9) { const e = Math.min(end, t + 50 * len); advance(e, false); t = e; ev = ev.filter(x => x >= e - W10()); } base = end - W10(); stop = T; cars = []; bp.textContent = 'Watch 10 more'; all(); }], ['Clear', () => { reset(); stop = 0; all(); }, 'g']]); bp = bs[0];
+const run = ticker(dt => { const to = Math.min(stop, T + dt * sp()); advance(to, true); if (T >= stop - 1e-9) { T = stop; run.stop(); bp.textContent = lab10(1); all(); } else { S.draw(); B.draw(); kp(); } });
+let bp = null; const bs = btns('#p', [['Watch 10 minutes', () => { if (run.on) { run.stop(); bp.textContent = 'Go on'; return; } if (T >= stop - 1e-9) { base = T; ev = ev.filter(e => e >= T); stop = T + W10(); } if (still) { advance(stop, false); bp.textContent = lab10(1); all(); return; } bp.textContent = 'Pause'; run.start(); }], ['+ 1000 intervals', () => { run.stop(); const from = Math.ceil(T / len - 1e-9) * len; advance(from, false); const end = from + 1000 * len; ev = ev.filter(e => e >= from); let t = from; while (t < end - 1e-9) { const e = Math.min(end, t + 50 * len); advance(e, false); t = e; ev = ev.filter(x => x >= e - W10()); } base = end - W10(); stop = T; cars = []; bp.textContent = lab10(1); all(); }], ['Clear', () => { reset(); stop = 0; all(); }, 'g']]); bp = bs[0];
 const k1 = kpi('#k', 'Mean of the counts', 'a'), k2 = kpi('#k', 'Variance of the counts', 'h'), k3 = kpi('#k', 'Intervals'), k4 = kpi('#k', 'Expected number <span class="m">m</span>');
 slider('#c', {label: 'Cars per minute (long-term mean)', min: .5, max: 8, step: .5, value: 3, fmt: x => num(x), on: x => { lam = x; reset(); stop = 0; all(); }});
 seg('#c', {label: 'Length of one interval', items: [[.5, '½ min'], [1, '1 min'], [2, '2 min'], [3, '3 min']], value: 1, on: x => { len = x; reset(); stop = 0; all(); }});
@@ -346,7 +359,7 @@ const CC = ['#c8443a', '#2f6fb0', '#f0b429', '#4b8b5a', '#e7e9ec'];
 const S = new Stage('#g', {label: 'Street and time line', height: w => w < 620 ? 250 : 290, draw(w, h) {
   const rd = h * .44, W = W10(), F = frame({l: 24, r: w - 24, t: 0, b: h - 42, x: [base, base + W], y: [0, 1]}); let s = RC(0, 0, w, h, {fill: '#eef4ea'}) + RC(0, rd * .5, w, rd * .5, {fill: '#5b6470'}) + range(Math.ceil(w / 60), i => RC(i * 60 + 12, rd * .75 - 2, 32, 4, {fill: '#fff', opacity: .85})).join(''); const gx = w * .5;
   s += RC(gx - 74, rd * .2, 148, rd * .3, {fill: '#d9c6ab'}) + range(4, i => RC(gx - 62 + i * 34, rd * .26, 20, rd * .11, {fill: '#8fb7d2'})).join('') + RC(gx - 15, rd * .28, 30, rd * .22, {fill: '#7a5636'}) + PT(pl([[gx - 86, rd * .21], [gx, rd * .03], [gx + 86, rd * .21]], 1), {fill: '#a4553f'}) + LN(gx, rd * .5, gx, rd, {stroke: '#fff', 'stroke-width': 3, 'stroke-dasharray': '6 5'});
-  for (const c of cars) { const u = (T - c.t) / Math.max(.9, 1.1 * len) / .9 + .5; if (u < -.1 || u > 1.15) continue; const x = u * (w + 90) - 45, y = rd * (c.y ? .87 : .64); s += G(RC(-22, -9, 44, 13, {rx: 5, fill: CC[c.c]}) + PT('M-13,-8L-7,-18L9,-18L16,-8Z', {fill: CC[c.c]}) + PT('M-10,-8.5L-5.5,-16L0,-16L0,-8.5ZM2,-8.5L2,-16L8,-16L12.5,-8.5Z', {fill: '#dcebf5'}) + CR(-12, 5, 5, {fill: '#1b2431'}) + CR(12, 5, 5, {fill: '#1b2431'}), {transform: `translate(${f1(x)} ${f1(y)}) scale(${w < 620 ? .85 : 1.1})`}); }
+  fill(T + .6 * sp()); for (const c of [...cars, ...fut]) { const u = (T - c.t) / sp() / .9 + .5; if (u < -.1 || u > 1.15) continue; const x = u * (w + 90) - 45, y = rd * (c.y ? .87 : .64); s += G(RC(-22, -9, 44, 13, {rx: 5, fill: CC[c.c]}) + PT('M-13,-8L-7,-18L9,-18L16,-8Z', {fill: CC[c.c]}) + PT('M-10,-8.5L-5.5,-16L0,-16L0,-8.5ZM2,-8.5L2,-16L8,-16L12.5,-8.5Z', {fill: '#dcebf5'}) + CR(-12, 5, 5, {fill: '#1b2431'}) + CR(12, 5, 5, {fill: '#1b2431'}), {transform: `translate(${f1(x)} ${f1(y)}) scale(${w < 620 ? .85 : 1.1})`}); }
   const y = h * .72; s += RC(0, rd, w, h - rd, {fill: '#fff'}); range(10, i => { const a = F.X(base + i * len), b = F.X(base + (i + 1) * len), dn = base + (i + 1) * len <= T + 1e-9, st = base + i * len < T; s += RC(a, y - 34, b - a, 68, {fill: i % 2 ? '#fff' : 'var(--acl)', opacity: .75}) + (st ? TX((a + b) / 2, y - 14, count(base + i * len, base + (i + 1) * len), {b: 1, z: w < 620 ? 17 : 21, c: dn ? 'var(--acd)' : '#8a94a3'}) : ''); });
   s += LN(F.l, y + 16, F.r, y + 16, {'stroke-width': 1.8}) + range(11, i => LN(F.X(base + i * len), y + 10, F.X(base + i * len), y + 22, {}) + TX(F.X(base + i * len), y + 41, num(base + i * len, 1), {z: w < 620 ? 11.5 : 13.5})).join('') + ev.filter(e => e >= base && e <= T).map(e => CR(F.X(e), y + 16, 5, {fill: 'var(--hot)', stroke: '#fff', 'stroke-width': 1.4})).join('');
   if (T > base && T < base + W - 1e-9) s += LN(F.X(T), y - 36, F.X(T), y + 26, {stroke: 'var(--ink)', 'stroke-width': 1.6}); return s + TX(F.r, h - 5, 'time (minutes)', {a: 'end', z: 12.5});
