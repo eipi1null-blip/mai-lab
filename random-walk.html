@@ -131,7 +131,7 @@ footer{max-width:1280px;margin:0 auto;padding:0 20px 26px;color:var(--mut);font-
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 @media print{.bar button,.side .btns{display:none}}
 
-
+[hidden]{display:none!important}
 </style>
 </head>
 <body style="--ac:#4b5aa0;--acd:#35417b;--acl:#e9ecf7;--hot:#d2501a;--hotl:#fdebe1;--hotd:#96380e">
@@ -142,8 +142,8 @@ footer{max-width:1280px;margin:0 auto;padding:0 20px 26px;color:var(--mut);font-
 <div class="mainc">
 <section class="card stage" id="g" style="--o:1"><div class="hint" id="hi"></div></section>
 <section class="card plot" id="b" style="--o:4"><h2>Share of the steps in each state</h2><div class="legend"><span><i style="background:var(--ac)"></i>your random walk</span><span id="lx"><i style="background:none;border:2.5px dashed var(--hot)"></i>long-term probability</span></div></section>
-<section class="card" id="t" style="--o:6"><h2>The calculation: the matrix <b class="m">T</b><span class="m" id="nn"></span></h2><div id="tn"></div><div class="scroll" id="tt" style="margin-top:14px;max-height:none"></div><p class="hint" style="padding:9px 0 0" id="tx"></p></section>
-<section class="card try wide" style="--o:9"><h2>Try this</h2><ol><li>The ant: where will it be most often? Guess, then let it walk 1000 steps.</li><li>Start again at another vertex. Do 10 steps look the same every time? Do 5000 steps?</li><li>In the matrix, move <span class="m">n</span> from 1 to 30. What happens to the columns? What does this say about the start?</li><li>Web pages: which page wins? Then add a link from D to C and compare.</li></ol></section>
+<section class="card" id="t" style="--o:6"><h2>The calculation: the matrix <b class="m" id="mn">T</b><span class="m" id="nn"></span></h2><div id="tn"></div><div class="scroll" id="tt" style="margin-top:14px;max-height:none"></div><p class="hint" style="padding:9px 0 0" id="tx"></p></section>
+<section class="card try wide" style="--o:9"><h2>Try this</h2><ol><li>The ant: where will it be most often? Guess, then let it walk 1000 steps.</li><li>Start again at another vertex. Do 10 steps look the same every time? Do 5000 steps?</li><li>In the matrix, move <span class="m">n</span> from 1 to 30. What happens to the columns? What does this say about the start?</li><li>Web pages: which page wins? Then add a link from D to C and compare.</li><li>Dead end and two islands: what goes wrong? Give the surfer a small probability of a jump and look again.</li><li>Your own web: add a page and links. How can a page cheat its way to the top?</li></ol></section>
 </div>
 <div class="side">
 <section class="card" style="--o:3"><div class="kpis" id="k"></div></section>
@@ -153,7 +153,7 @@ footer{max-width:1280px;margin:0 auto;padding:0 20px 26px;color:var(--mut);font-
 </div>
 </main>
 <footer>MAI Lab · Graph theory · AHL 3.15, 4.19 · Works without an account. Nothing you do here is sent or stored.</footer>
-<dialog id="how" aria-labelledby="howt"><h2 id="howt">How it works</h2><ul><li>The orange dot is the walker. At every step it chooses the next state at random, with the probabilities on the arrows.</li><li>The bars show how often the walker was in each state. The size of each circle grows with this share.</li><li>The column of the matrix tells you where the walker is now. The row tells you where it is <span class="m">n</span> steps later.</li></ul><div class="btns" style="margin:0"><button type="button" class="btn" id="howx">Start</button></div></dialog>
+<dialog id="how" aria-labelledby="howt"><h2 id="howt">How it works</h2><ul><li>The orange dot is the walker. At every step it chooses the next state at random, with the probabilities on the arrows.</li><li>The bars show how often the walker was in each state. The size of each circle grows with this share.</li><li>The column of the matrix tells you where the walker is now. The row tells you where it is <span class="m">n</span> steps later.</li><li>Web pages: with a jump the surfer sometimes opens any page at random, without a link. The dashed line shows such a jump. The matrix with jumps is called <b class="m">G</b>.</li><li>Your own web: tap a page, then tap another page. This makes a link, or removes it.</li></ul><div class="btns" style="margin:0"><button type="button" class="btn" id="howx">Start</button></div></dialog>
 <script>
 'use strict';
 /* MAI Lab: small shared library (numbers, probability, drawing, controls). No external files, nothing is sent or stored. */
@@ -338,25 +338,49 @@ addEventListener('DOMContentLoaded', () => { const d = q('#how'); if (d) { q('#h
 const fr = (a, b) => a / b, TH = 1 / 3;
 const SETS = {
   ant: {n: 'The ant on the pyramid', S: [...'PABCD'], T: [[0, TH, TH, TH, TH], [.25, 0, TH, 0, TH], [.25, TH, 0, TH, 0], [.25, 0, TH, 0, TH], [.25, TH, 0, TH, 0]], pos: [[50, 9], [13, 72], [63, 91], [92, 53], [41, 41]], und: 1, back: ['CD', 'AD', 'PD'], hint: 'An ant walks along the edges of a square-based pyramid. At every vertex all edges have the same probability.', u: 'vertex'},
-  web: {n: 'Web pages', S: [...'ABCD'], T: [[0, 0, .5, 1], [TH, 0, 0, 0], [TH, 0, 0, 0], [TH, 1, .5, 0]], pos: [[17, 18], [83, 18], [17, 82], [83, 82]], page: 1, hint: 'A person clicks links at random, for ever. Every link on a page has the same probability. This is the idea of PageRank.', u: 'page'},
-  web2: {n: 'Web pages, with a new link', S: [...'ABCD'], T: [[0, 0, .5, .5], [TH, 0, 0, 0], [TH, 0, 0, .5], [TH, 1, .5, 0]], pos: [[17, 18], [83, 18], [17, 82], [83, 82]], page: 1, hint: 'Page D now also has a link to page C.', u: 'page'},
+  web: {n: 'Web pages', S: [...'ABCD'], L: ['BCD', 'D', 'AD', 'A'], pos: [[17, 18], [83, 18], [17, 82], [83, 82]], page: 1, hint: 'A person clicks links at random, for ever. Every link on a page has the same probability. This is the idea of PageRank.', u: 'page'},
+  web2: {n: 'Web pages, with a new link', S: [...'ABCD'], L: ['BCD', 'D', 'AD', 'AC'], pos: [[17, 18], [83, 18], [17, 82], [83, 82]], page: 1, hint: 'Page D now also has a link to page C.', u: 'page'},
+  dead: {n: 'A page without links', S: [...'XYZ'], L: ['YZ', 'XZ', ''], pos: [[20, 22], [80, 22], [50, 82]], page: 1, hint: 'Page Z has no links. What happens to the surfer there?', u: 'page'},
+  isles: {n: 'Two islands', S: [...'ABCDE'], L: ['BC', 'C', 'A', 'E', 'D'], pos: [[8, 18], [52, 18], [30, 84], [94, 18], [94, 84]], page: 1, hint: 'No link leads from one group of pages to the other.', u: 'page'},
+  own: {n: 'Your own web', S: [...'ABCD'], L: ['BCD', 'D', 'AD', 'A'], pos: [[22, 26], [78, 26], [22, 76], [78, 76], [100, 51], [50, 1], [50, 100], [0, 51]], page: 1, hint: 'Tap a page, then tap another page: this makes a link, or removes it.', u: 'page'},
   weather: {n: 'The weather', S: ['S', 'R'], N: ['sunny', 'rainy'], T: [[.75, .45], [.25, .55]], pos: [[17, 50], [83, 50]], dec: 1, hint: 'A simple model: the weather of the next day depends only on the weather today.', u: 'state'},
   bikes: {n: 'Shared bicycles', S: [...'ABC'], T: [[.6, .2, .1], [.3, .7, .2], [.1, .1, .7]], pos: [[24, 24], [76, 24], [50, 80]], dec: 1, hint: 'One bicycle moves between three stations. Each step is one day.', u: 'station'}
 };
-let cur = 'ant', Q = SETS.ant, at0 = 0, c = 0, cnt = Q.S.map(() => 0), N = 0, mv = null, exact = false, n = 1;
+let jp = 0, rep = false, sel = -1, cur = 'ant', Q = SETS.ant, at0 = 0, c = 0, cnt = Q.S.map(() => 0), N = 0, mv = null, exact = false, n = 1;
 const mul = (A, B) => A.map(r => B[0].map((_, j) => sum(r.map((x, k) => x * B[k][j])))), pow = (T, k) => { let R = T.map((r, i) => r.map((_, j) => +(i === j))); for (; k; k >>= 1) { if (k & 1) R = mul(R, T); T = mul(T, T); } return R; };
-const steady = () => pow(Q.T, 4096).map(r => r[0]);
+/* a web: A = links only, T = links and jumps. rep: from a page without links the surfer opens any page. */
+function build() {
+  if (!Q.L) { Q.A = Q.T; return; } const m = Q.S.length, to = (i, j) => Q.L[j].includes(Q.S[i]);
+  Q.A = Q.S.map((_, i) => Q.S.map((_, j) => to(i, j) ? 1 / Q.L[j].length : 0)); Q.T = Q.A.map(r => r.map((x, j) => (1 - jp) * (Q.L[j] ? x : rep ? 1 / m : 0) + jp / m));
+}
+for (const x of Object.values(SETS)) { Q = x; build(); } Q = SETS.ant;
+const dead = () => Q.L && Q.L.some(x => !x), gone = i => Q.L && !Q.L[i] && !rep;
+/* share of the time in each state for the chosen start. The mean of "stay" and "move" has the same long-term shares and settles also when the walk goes round in circles. */
+const steady = () => pow(Q.T.map((r, i) => r.map((x, j) => (x + (i === j)) / 2)), 2 ** 20).map(r => r[at0] < 1e-9 ? 0 : r[at0]);
 function reset() { N = 0; c = at0; cnt = Q.S.map(() => 0); mv = null; }
-function hop() { const p = Q.S.map((_, i) => Q.T[i][c]), k = pick(p); cnt[k]++; N++; const f = c; c = k; return f; }
-function many(k) { stop(); for (let i = 0; i < k; i++) hop(); mv = null; all(); }
-function load(k) { stop(); cur = k; Q = SETS[k]; at0 = 0; reset(); starts(); ns.set(1, false); n = 1; all(); }
-const ps = seg('#c', {items: [['ant', 'Ant'], ['web', 'Web pages'], ['web2', 'New link'], ['weather', 'Weather'], ['bikes', 'Bicycles']], value: 'ant', on: load});
+let jumped = false;
+function hop() {
+  const f = c, m = Q.S.length; if (gone(c)) return -1; let k; jumped = !!Q.L && (!Q.L[c] || jp > 0 && rnd() < jp);
+  k = jumped ? ri(0, m - 1) : pick(Q.S.map((_, i) => Q.A[i][c])); cnt[k]++; N++; c = k; return f;
+}
+function many(k) { stop(); for (let i = 0; i < k; i++) if (hop() < 0) break; mv = null; all(); }
+function load(k) {
+  stop(); cur = k; Q = SETS[k]; at0 = 0; sel = -1; jp = k === 'own' ? .15 : 0; rep = jp > 0; build(); reset(); starts(); ns.set(1, false); n = 1;
+  web.hidden = !Q.L; if (Q.L) { ws.set(k, false); js.set(jp, false); rs.set(rep, false); } ed.hidden = k !== 'own'; all();
+}
+function links() { build(); stop(); reset(); all(); }                /* the web has changed: a new walk begins */
+const ps = seg('#c', {items: [['ant', 'Ant'], ['web', 'Web pages'], ['weather', 'Weather'], ['bikes', 'Bicycles']], value: 'ant', on: load});
+const web = mk('div', 'segw'); q('#c').append(web); web.hidden = true;
+const ws = seg(web, {label: 'Which web?', items: [['web', 'First web'], ['web2', 'New link'], ['dead', 'Dead end'], ['isles', 'Two islands'], ['own', 'Your own web']], value: 'web', on: load});
+const ed = btns(web, [['Add a page', () => { const m = Q.S.length; if (m > 7) return; Q.S.push('ABCDEFGH'[m]); Q.L.push(''); rep = true; rs.set(true, false); sel = m; starts(); links(); }], ['Remove the last page', () => { const m = Q.S.length; if (m < 3) return; const z = Q.S.pop(); Q.L.pop(); Q.L = Q.L.map(x => x.replace(z, '')); sel = -1; at0 = Math.min(at0, m - 2); starts(); links(); }, 'g'], ['First web again', () => { Q.S = [...'ABCD']; Q.L = ['BCD', 'D', 'AD', 'A']; sel = -1; at0 = 0; starts(); links(); }, 'g']])[0].parentNode; ed.hidden = true;
+const js = slider(web, {label: 'Probability of a jump', min: 0, max: 1, step: .05, value: 0, fmt: v => num(v, 2), on: v => { jp = v; if (v > 0 && !rep) { rep = true; rs.set(true, false); } links(); }});
+const rs = toggle(web, {label: 'From a page without links, jump to any page', on: b => { rep = b; if (!b && jp > 0) { jp = 0; js.set(0, false); } links(); }});
 const holder = mk('div', 'segw'); q('#c').append(holder); let sg;
 function starts() { holder.innerHTML = ''; sg = seg(holder, {label: 'Start in', items: Q.S.map((s, i) => [i, Q.N ? Q.N[i] : s]), value: at0, on: i => { stop(); at0 = i; reset(); all(); }}); }
-let pace = 0; const run = ticker(dt => { if (!mv) { const f = hop(); mv = {f, t: c, p: 0}; } mv.p += dt * (1.6 + pace); if (mv.p >= 1) { mv = null; pace = Math.min(5, pace + .25); all(); } else G1.draw(); });
+let pace = 0; const run = ticker(dt => { if (!mv) { const f = hop(); if (f < 0) { stop(); return all(); } mv = {f, t: c, p: 0, j: jumped}; } mv.p += dt * (1.6 + pace); if (mv.p >= 1) { mv = null; pace = Math.min(5, pace + .25); all(); } else G1.draw(); });
 const one = ticker(dt => { if (!mv) return one.stop(); mv.p += dt * 1.8; if (mv.p >= 1) { mv = null; one.stop(); all(); } else G1.draw(); });
 function stop() { run.stop(); one.stop(); pace = 0; if (play) play.textContent = 'Play'; mv = null; }
-let play; const bs = btns('#p', [['Play', () => { if (run.on) { stop(); all(); } else { one.stop(); play.textContent = 'Pause'; run.start(); } }], ['1 step', () => { stop(); if (still) return many(1); const f = hop(); mv = {f, t: c, p: 0}; all(); one.start(); }, 'g'], ['100', () => many(100), 'g'], ['5000', () => many(5000), 'g'], ['Start again', () => { stop(); reset(); all(); }, 'g']]); play = bs[0];
+let play; const bs = btns('#p', [['Play', () => { if (run.on) { stop(); all(); } else { one.stop(); play.textContent = 'Pause'; run.start(); } }], ['1 step', () => { stop(); if (still) return many(1); const f = hop(); if (f < 0) return all(); mv = {f, t: c, p: 0, j: jumped}; all(); one.start(); }, 'g'], ['100', () => many(100), 'g'], ['5000', () => many(5000), 'g'], ['Start again', () => { stop(); reset(); all(); }, 'g']]); play = bs[0];
 toggle('#p', {label: 'Show the long-term probabilities', on: b => { exact = b; all(); }});
 const k1 = kpi('#k', 'Steps', 'a'), k2 = kpi('#k', 'The walker is now in'), ns = slider('#tn', {label: 'Number of steps <span class="m">n</span>', min: 1, max: 50, value: 1, fmt: v => num(v), on: v => { n = v; mat(); }});
 const lab = x => Q.dec ? num(x, 2) : x === 1 ? '1' : '1/' + Math.round(1 / x);
@@ -365,39 +389,40 @@ function geo(w, h) { const S = Math.min((w - 90) / 100, (h - 84) / 100), sx = Ma
 /* the way from state a to state b as a function of p (0 to 1): straight, curved, or a loop */
 function way(a, b, P, R) {
   const A = P(a), B = P(b); if (a === b) { const o = Q.pos[a][1] > 60 ? 1 : -1, r = 24; return p => { const u = (.5 + p) * 2 * Math.PI * .999; return [A[0] + r * Math.sin(u) * -1, A[1] + o * (R(a) + r * .62) - o * r * Math.cos(u) * -1]; }; }
-  const two = !Q.und && Q.T[a][b] > 0, L = Math.hypot(B[0] - A[0], B[1] - A[1]), m = two ? Math.min(40, L * .16) : 0, C = [(A[0] + B[0]) / 2 + (B[1] - A[1]) / L * m, (A[1] + B[1]) / 2 - (B[0] - A[0]) / L * m]; return p => [(1 - p) ** 2 * A[0] + 2 * p * (1 - p) * C[0] + p * p * B[0], (1 - p) ** 2 * A[1] + 2 * p * (1 - p) * C[1] + p * p * B[1]];
+  const two = !Q.und && Q.A[a][b] > 0, L = Math.hypot(B[0] - A[0], B[1] - A[1]), m = two ? Math.min(40, L * .16) : 0, C = [(A[0] + B[0]) / 2 + (B[1] - A[1]) / L * m, (A[1] + B[1]) / 2 - (B[0] - A[0]) / L * m]; return p => [(1 - p) ** 2 * A[0] + 2 * p * (1 - p) * C[0] + p * p * B[0], (1 - p) ** 2 * A[1] + 2 * p * (1 - p) * C[1] + p * p * B[1]];
 }
-const G1 = new Stage('#g', {label: 'Graph with a random walker', height: w => cur === 'weather' ? (w < 620 ? 260 : 360) : tall(w, 400, 520, .92, 320), draw(w, h) {
+const G1 = new Stage('#g', {label: 'Graph with a random walker', click: {pg(i) { i = +i; if (sel < 0) sel = i; else if (sel === i) sel = -1; else { const t = Q.S[i], x = Q.L[sel]; Q.L[sel] = x.includes(t) ? x.replace(t, '') : x + t; return links(); } G1.draw(); }}, height: w => cur === 'weather' ? (w < 620 ? 260 : 360) : tall(w, 400, 520, .92, 320), draw(w, h) {
   const P = geo(w, h), M = w < 620 ? .8 : 1, R = i => (N ? 17 + 34 * Math.sqrt(cnt[i] / N) : 26) * M, m = Q.S.length; let s = RC(0, 0, w, h, {fill: '#f8fafc'});
   if (cur === 'ant') { const p = [0, 1, 2, 3, 4].map(P); s += PT(pl([p[1], p[2], p[0]], 1), {fill: 'var(--acl)', opacity: .9}) + PT(pl([p[2], p[3], p[0]], 1), {fill: 'var(--ac)', opacity: .2}); }
+  let tl = '';                      /* the numbers are drawn after all arrows */
   for (let a = 0; a < m; a++) for (let b = 0; b < m; b++) {
-    if (!Q.T[b][a]) continue; const on = mv && mv.f === a && mv.t === b;
+    if (!Q.A[b][a]) continue; const on = mv && !mv.j && mv.f === a && mv.t === b;
     if (Q.und) { if (a < b || on) s += LN(...P(a), ...P(b), {stroke: on ? 'var(--hot)' : 'var(--acd)', 'stroke-width': on ? 5 : 2.5, 'stroke-dasharray': !on && Q.back.some(e => e === Q.S[a] + Q.S[b] || e === Q.S[b] + Q.S[a]) ? '7 6' : null}); continue; }
-    const f = way(a, b, P, R), L = Math.hypot(P(b)[0] - P(a)[0], P(b)[1] - P(a)[1]) || 1, hit = (i, u) => { const [x, y] = f(u), [cx, cy] = P(i), r = R(i) + 3; return Q.page ? Math.abs(x - cx) < r * 1.25 + 2 && Math.abs(y - cy) < r : Math.hypot(x - cx, y - cy) < r; }, U = range(201, i => i / 200), u0 = a === b ? .13 : U.find(u => !hit(a, u)), u1 = a === b ? .87 : 1 - U.find(u => !hit(b, 1 - u)), k = range(33, i => f(u0 + (u1 - u0) * i / 32)), e = k[32], d = k[29], w0 = 1.6 + 5 * Q.T[b][a], c0 = on ? 'var(--hot)' : 'var(--ac)';
-    s += PT(pl(k.slice(0, 31)), {stroke: c0, 'stroke-width': w0, 'stroke-linecap': 'round'}) + arrow(d[0], d[1], e[0], e[1], {c: c0, w: w0, h: 11 + w0});
-    const g = f(a === b ? .5 : .5), o = a === b ? (Q.pos[a][1] > 60 ? 15 : -8) : 0, A = P(a), B = P(b), nx = a === b ? 0 : (B[1] - A[1]) / L, ny = a === b ? 0 : -(B[0] - A[0]) / L; s += TX(g[0] + nx * 16, g[1] + ny * 15 + o + 5, lab(Q.T[b][a]), {b: 1, z: w < 620 ? 13 : 15.5, c: 'var(--acd)', halo: '#f8fafc'});
-  }
-  const st = exact ? steady() : null;
+    const f = way(a, b, P, R), L = Math.hypot(P(b)[0] - P(a)[0], P(b)[1] - P(a)[1]) || 1, hit = (i, u) => { const [x, y] = f(u), [cx, cy] = P(i), r = R(i) + 3; return Q.page ? Math.abs(x - cx) < r * 1.25 + 2 && Math.abs(y - cy) < r : Math.hypot(x - cx, y - cy) < r; }, U = range(201, i => i / 200), u0 = a === b ? .13 : U.find(u => !hit(a, u)), u1 = a === b ? .87 : 1 - U.find(u => !hit(b, 1 - u)), k = range(33, i => f(u0 + (u1 - u0) * i / 32)), e = k[32], w0 = 1.6 + 5 * Q.A[b][a], c0 = on ? 'var(--hot)' : 'var(--ac)';
+    /* the head has the same size on every screen */ const H = Math.min(9 + 1.7 * w0, a === b ? 12 : L * .2), far = k.filter(x => Math.hypot(x[0] - e[0], x[1] - e[1]) > H), d = far[far.length - 1] || k[0], z = Math.hypot(e[0] - d[0], e[1] - d[1]) || 1, ux = (e[0] - d[0]) / z, uy = (e[1] - d[1]) / z, q0 = [e[0] - ux * H, e[1] - uy * H], hw = H * .5;
+    s += PT(pl([...far, [q0[0] + ux, q0[1] + uy]]), {stroke: c0, 'stroke-width': w0, 'stroke-linecap': 'butt'}) + PT(pl([e, [q0[0] - uy * hw, q0[1] + ux * hw], [q0[0] + uy * hw, q0[1] - ux * hw]], 1), {fill: c0, stroke: c0, 'stroke-width': 1, 'stroke-linejoin': 'round'});
+    const g = f(w < 620 && !Q.page && a !== b && Q.A[a][b] > 0 ? .4 : .5), o = a === b ? (Q.pos[a][1] > 60 ? 15 : -8) : 0, A = P(a), B = P(b), nx = a === b ? 0 : (B[1] - A[1]) / L, ny = a === b ? 0 : -(B[0] - A[0]) / L; tl += TX(g[0] + nx * 16, g[1] + ny * 15 + o + 5, lab(Q.A[b][a]), {b: 1, z: w < 620 ? 13 : 15.5, c: 'var(--acd)', halo: '#f8fafc'});
+  } s += tl;
   for (let i = 0; i < m; i++) {
-    const [x, y] = P(i), r = R(i), now = !mv && c === i; s += (Q.page ? RC(x - r * 1.25, y - r, r * 2.5, 2 * r, {rx: 7, fill: '#fff', stroke: now ? 'var(--hot)' : 'var(--acd)', 'stroke-width': now ? 5 : 2.5}) + RC(x - r * 1.25 + 2, y - r + 2, r * 2.5 - 4, 8, {rx: 4, fill: 'var(--acl)'}) : CR(x, y, r, {fill: '#fff', stroke: now ? 'var(--hot)' : 'var(--acd)', 'stroke-width': now ? 5 : 2.5}));
+    const [x, y] = P(i), r = R(i), now = !mv && c === i, my = cur === 'own'; if (my) s += `<g data-k="pg:${i}" tabindex="0" role="button" aria-label="page ${Q.S[i]}${sel === i ? ', chosen' : ''}">` + RC(x - r * 1.25 - 7, y - r - 7, r * 2.5 + 14, 2 * r + 14, {rx: 11, fill: sel === i ? 'var(--hotl)' : 'transparent', class: 'ring' + (sel === i ? ' on' : ''), 'stroke-dasharray': '5 4', style: sel === i ? 'fill:var(--hotl);stroke:var(--hot)' : null}); s += (Q.page ? RC(x - r * 1.25, y - r, r * 2.5, 2 * r, {rx: 7, fill: '#fff', stroke: now ? 'var(--hot)' : 'var(--acd)', 'stroke-width': now ? 5 : 2.5}) + RC(x - r * 1.25 + 2, y - r + 2, r * 2.5 - 4, 8, {rx: 4, fill: 'var(--acl)'}) : CR(x, y, r, {fill: '#fff', stroke: now ? 'var(--hot)' : 'var(--acd)', 'stroke-width': now ? 5 : 2.5}));
     if (cur === 'weather') { const z = r * .52; s += i ? PT(`M${f1(x - z)},${f1(y + z * .15)}a${f1(z * .55)},${f1(z * .55)} 0 0 1 ${f1(z * .25)},${f1(-z * .95)}a${f1(z * .7)},${f1(z * .7)} 0 0 1 ${f1(z * 1.3)},0a${f1(z * .5)},${f1(z * .5)} 0 0 1 ${f1(z * .25)},${f1(z * .95)}Z`, {fill: '#8fa3b8'}) + [-.5, 0, .5].map(d => LN(x + d * z, y + z * .4, x + d * z - 3, y + z * .85, {stroke: '#3f7cc0', 'stroke-width': 2.6, 'stroke-linecap': 'round'})).join('') : CR(x, y, z * .55, {fill: '#f0b429'}) + range(8, k => { const a = k * Math.PI / 4; return LN(x + z * .78 * Math.cos(a), y + z * .78 * Math.sin(a), x + z * 1.1 * Math.cos(a), y + z * 1.1 * Math.sin(a), {stroke: '#f0b429', 'stroke-width': 3, 'stroke-linecap': 'round'}); }).join('') + ''; s += TX(x, y + r + 22, Q.N[i], {b: 1, z: 15, c: '#1b2431'}); }
-    else s += TX(x, y + 6.5 + (Q.page ? 2 : 0), Q.S[i], {b: 1, z: 19, c: 'var(--acd)'});
+    else s += TX(x, y + 6.5 + (Q.page ? 2 : 0), Q.S[i], {b: 1, z: 19, c: 'var(--acd)'}); if (my) s += '</g>';
   }
-  if (mv) { const f = way(mv.f, mv.t, P, R), p = mv.p, e = p < .5 ? 2 * p * p : 1 - 2 * (1 - p) ** 2, [x, y] = f(e), [x2, y2] = f(Math.min(1, e + .02)); s += cur === 'ant' ? ant(x, y, Math.atan2(y2 - y, x2 - x) * 180 / Math.PI, M) : CR(x, y, 11, {fill: 'var(--hot)', stroke: '#fff', 'stroke-width': 3}); }
+  if (mv) { const f = way(mv.f, mv.t, P, R), p = mv.p; if (mv.j) s += PT(pl(range(25, i => f(i / 24))), {stroke: 'var(--hot)', 'stroke-width': 2.5, 'stroke-dasharray': '3 7', 'stroke-linecap': 'round'}); const e = p < .5 ? 2 * p * p : 1 - 2 * (1 - p) ** 2, [x, y] = f(e), [x2, y2] = f(Math.min(1, e + .02)); s += cur === 'ant' ? ant(x, y, Math.atan2(y2 - y, x2 - x) * 180 / Math.PI, M) : CR(x, y, 11, {fill: 'var(--hot)', stroke: '#fff', 'stroke-width': 3}); }
   else { const [x, y] = P(c), r = R(c); s += cur === 'ant' ? ant(x + r * .8, y - r * .8, -40, M) : CR(x + r * (Q.page ? 1.2 : .74), y - r * (Q.page ? 1 : .74), 10, {fill: 'var(--hot)', stroke: '#fff', 'stroke-width': 3}); }
   return s;
 }});
 function ant(x, y, a, M) { return G(CR(0, 0, 15, {fill: '#fff', opacity: .75}) + PT('M-4,-3l-4,-9M0,-3l1,-9M4,-3l5,-8M-4,3l-4,9M0,3l1,9M4,3l5,8M13,-2l6,-6M13,2l6,6', {stroke: '#1b2431', 'stroke-width': 1.7, 'stroke-linecap': 'round'}) + '<ellipse cx="-9" cy="0" rx="8" ry="5.6" fill="var(--hot)"/><ellipse cx="1" cy="0" rx="5" ry="3.8" fill="#1b2431"/><circle cx="10" cy="0" r="4.6" fill="#1b2431"/>', {transform: `translate(${f1(x)} ${f1(y)}) rotate(${f1(a)}) scale(${1.25 * M})`}); }
 const B1 = new Stage('#b', {label: 'Bar chart of the shares', height: w => 215, draw(w, h) {
-  const m = Q.S.length, st = steady(), hi = Math.max(.5, ...st, ...cnt.map(x => N ? x / N : 0)), F = frame({l: 58, r: w - 12, t: 22, b: h - 30, x: [0, m], y: [0, Math.min(1, Math.ceil(hi * 5 + .3) / 5)]}); let s = F.yax({n: 4, fmt: v => num(v * 100) + '%'}) + LN(F.l, F.b, F.r, F.b, {stroke: '#8b95a5'});
-  Q.S.forEach((t, i) => { const v = N ? cnt[i] / N : 0, x = F.X(i + .2), W = F.X(.6) - F.X(0); s += RC(x, F.Y(v), W, F.b - F.Y(v), {fill: 'var(--ac)', rx: 4}) + (exact ? RC(x - 6, F.Y(st[i]), W + 12, F.b - F.Y(st[i]), {fill: 'none', stroke: 'var(--hot)', 'stroke-width': 2.5, 'stroke-dasharray': '6 4', rx: 4}) : '') + TX(x + W / 2, F.b + 21, Q.N ? Q.N[i] : t, {b: 1, z: 15, c: '#1b2431'}) + (N ? TX(x + W / 2, F.Y(Math.max(v, exact ? st[i] : 0)) - 7, num(100 * v, 1) + '%', {b: 1, z: 14, c: 'var(--acd)'}) : ''); }); return s;
+  const m = Q.S.length, st = steady(), hi = Math.max(.5, ...st, ...cnt.map(x => N ? x / N : 0)), F = frame({l: 58, r: w - 12, t: exact ? 38 : 22, b: h - 30, x: [0, m], y: [0, Math.min(1, Math.ceil(hi * 5 + .3) / 5)]}); let s = F.yax({n: 4, fmt: v => num(v * 100) + '%'}) + LN(F.l, F.b, F.r, F.b, {stroke: '#8b95a5'});
+  Q.S.forEach((t, i) => { const v = N ? cnt[i] / N : 0, x = F.X(i + .2), W = F.X(.6) - F.X(0); s += RC(x, F.Y(v), W, F.b - F.Y(v), {fill: 'var(--ac)', rx: 4}) + (exact ? RC(x - 6, F.Y(st[i]), W + 12, F.b - F.Y(st[i]), {fill: 'none', stroke: 'var(--hot)', 'stroke-width': 2.5, 'stroke-dasharray': '6 4', rx: 4}) : '') + TX(x + W / 2, F.b + 21, Q.N ? Q.N[i] : t, {b: 1, z: 15, c: '#1b2431'}) + (N ? TX(x + W / 2, F.Y(Math.max(v, exact ? st[i] : 0)) - 7, num(100 * v, 1) + '%', {b: 1, z: m > 6 && w < 620 ? 11.5 : 14, c: 'var(--acd)'}) : '') + (exact ? TX(x + W / 2, F.Y(Math.max(v, st[i])) - (N ? 23 : 7), num(100 * st[i], 1) + '%', {b: 1, z: m > 6 && w < 620 ? 11.5 : 14, c: 'var(--hotd)'}) : ''); }); return s;
 }});
 function mat() {
-  const M = pow(Q.T, n), l = i => Q.N ? Q.N[i] : Q.S[i]; q('#nn').innerHTML = n > 1 ? `<sup>${n}</sup>` : ''; q('#tt').innerHTML = `<table class="tb"><tr><th>to \\ from</th>${Q.S.map((_, i) => `<th>${l(i)}</th>`).join('')}</tr>${M.map((r, i) => `<tr><th>${l(i)}</th>${r.map(x => `<td style="background:color-mix(in srgb,var(--ac) ${Math.round(x * 55)}%,#fff)">${num(x, innerWidth < 620 ? 3 : 4, n > 1 || Q.dec !== 1)}</td>`).join('')}</tr>`).join('')}</table>`;
-  const d = Math.max(...M.map(r => Math.max(...r) - Math.min(...r))); q('#tx').innerHTML = d < .00005 ? `To four decimal places all columns are equal: after ${n} steps it does not matter where the walker started.` : `The largest difference between two entries of one row is ${num(d, 4)}.`;
+  const M = pow(Q.T, n), l = i => Q.N ? Q.N[i] : Q.S[i]; q('#mn').textContent = Q.L && jp > 0 ? 'G' : 'T'; q('#nn').innerHTML = n > 1 ? `<sup>${n}</sup>` : ''; q('#tt').innerHTML = `<table class="tb"><tr><th>to \\ from</th>${Q.S.map((_, i) => `<th>${l(i)}</th>`).join('')}</tr>${M.map((r, i) => `<tr><th>${l(i)}</th>${r.map(x => `<td style="background:color-mix(in srgb,var(--ac) ${Math.round(x * 55)}%,#fff)">${num(x, innerWidth < 620 ? 3 : 4, n > 1 || Q.dec !== 1)}</td>`).join('')}</tr>`).join('')}</table>`;
+  const d = Math.max(...M.map(r => Math.max(...r) - Math.min(...r))); const lost = Q.L && dead() && !rep; q('#tx').innerHTML = lost ? 'The column of a page without links has only zeros. In every step a part of the probability is lost.' : d < .00005 ? `To four decimal places all columns are equal: after ${n} steps it does not matter where the walker started.` : `The largest difference between two entries of one row is ${num(d, 4)}.`;
 }
-function all() { G1.resize(); B1.draw(); mat(); k1.set(num(N)); k2.set(Q.N ? Q.N[c] : Q.S[c]); q('#hi').textContent = Q.hint; q('#lx').style.display = exact ? '' : 'none'; }
-starts(); if (SETS[hash()]) ps.set(hash()); else all();
+function all() { G1.resize(); B1.draw(); mat(); k1.set(num(N)); k2.set(Q.N ? Q.N[c] : Q.S[c]); q('#hi').textContent = gone(c) && !mv ? `The surfer is on page ${Q.S[c]}. This page has no links, so the walk ends here.` : cur === 'own' && sel >= 0 ? `Page ${Q.S[sel]} is chosen. Tap another page to make or remove a link from ${Q.S[sel]}.` : Q.hint; q('#lx').style.display = exact ? '' : 'none'; }
+starts(); if (SETS[hash()]) { const h = hash(); if (SETS[h].L) { ps.set('web', false); load(h); } else ps.set(h); } else all();
 </script>
 </body>
 </html>
