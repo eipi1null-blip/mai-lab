@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Follow the arrows · MAI Lab</title>
+<meta name="description" content="Put a leaf into a slope field and watch its path. Sketch a solution curve yourself, or match fields and equations.">
+<meta name="theme-color" content="#76528b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%2040%2040%22%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%3E%3Crect%20width%3D%2240%22%20height%3D%2240%22%20rx%3D%2211%22%20fill%3D%22%2376528b%22/%3E%3Cpath%20d%3D%22M6%2029C13%2029%2014%2011%2020%2011S27%2029%2034%2029%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22/%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%2211%22%20r%3D%223.6%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M6%2033H34%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.6%22%20opacity%3D%22.55%22/%3E%3C/svg%3E">
+<style>
+:root{--ink:#1b2431;--mut:#586375;--line:#dbe1e9;--bg:#f3f5f8;--hot:#d2501a;--hotl:#fdebe1;--hotd:#96380e;--ok:#1b7750;--okl:#e2f3ea;--bad:#b3261e;--badl:#fbe7e5;--grid:#e7ebf1;--r:16px;
+--m:Cambria,"STIX Two Text","Times New Roman",Georgia,serif}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;color-scheme:light}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,"Noto Sans",sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+.m{font-family:var(--m);font-style:italic;font-size:1.07em}
+b.m,.vb{font-family:var(--m);font-style:italic;font-weight:700;font-size:1.07em}
+.bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;background:#fff;border-bottom:1px solid var(--line);padding:9px 18px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:750;font-size:17px;letter-spacing:-.01em;color:var(--ink);text-decoration:none;border-radius:10px;white-space:nowrap}
+.sec{font-size:13px;font-weight:650;color:var(--acd);background:var(--acl);border-radius:99px;padding:4px 11px;white-space:nowrap}
+.sp{flex:1}
+main{max-width:1280px;margin:0 auto;padding:16px 18px 30px}
+.head{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px;margin:0 2px 12px}
+.head h1{font-size:27px;line-height:1.2;letter-spacing:-.022em;margin:0;font-weight:750}
+.head p{margin:0;color:var(--mut);font-size:17px;flex:1 1 300px}
+.lay{display:grid;grid-template-columns:minmax(0,1fr) 348px;gap:16px;align-items:start}
+.side,.mainc{display:grid;gap:16px;min-width:0}
+.try ol{columns:2;column-gap:28px}
+.try li{break-inside:avoid}
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:16px;min-width:0}
+.card>h2{font-size:15px;margin:0 0 10px;font-weight:700;letter-spacing:-.005em}
+.stage{padding:10px;overflow:hidden}
+.stage svg,.plot svg{display:block;width:100%;border-radius:10px;overflow:hidden;user-select:none;-webkit-user-select:none}
+.stage svg text,.plot svg text{font-family:Inter,"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Arial,sans-serif}
+svg .mt{font-family:var(--m)!important;font-style:italic}
+svg .mt tspan.up{font-style:normal}
+button,label,input,summary,[data-k]{touch-action:manipulation}
+button{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+[data-d],[data-d] *{touch-action:none}
+[data-d]{cursor:grab}
+[data-d]:active{cursor:grabbing}
+[data-k]{cursor:pointer}
+svg [tabindex]:focus{outline:none}
+svg [tabindex]:focus-visible .ring,svg .ring.on{opacity:1}
+svg .ring{opacity:0;fill:none;stroke:var(--ink);stroke-width:2;stroke-dasharray:4 3;pointer-events:none}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;padding:9px 6px 2px;font-size:14px;color:var(--mut)}
+.legend>span{display:inline-flex;align-items:center;gap:7px}
+.legend i{width:14px;height:14px;border-radius:4px;flex:none;display:inline-block}
+.legend i.o{border-radius:50%}
+.legend i.l{height:4px;border-radius:2px;width:20px}
+.hint{font-size:14px;color:var(--mut);padding:7px 6px 1px}
+.ctl{margin:0 0 13px}
+.ctl:last-child{margin-bottom:0}
+.cl{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:15px}
+.cl label{color:var(--ink)}
+.cl output{font-weight:700;color:var(--acd);font-variant-numeric:tabular-nums;white-space:nowrap}
+.cr{display:grid;grid-template-columns:32px 1fr 32px;gap:8px;align-items:center;margin-top:2px}
+.stp{width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:19px;line-height:1;cursor:pointer;display:grid;place-items:center;padding:0 0 2px;color:var(--acd)}
+.stp:hover{background:var(--acl);border-color:var(--ac)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:32px;background:none;margin:0;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--ac) var(--f,50%),#d8dee7 var(--f,50%))}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:#d8dee7}
+input[type=range]::-moz-range-progress{height:6px;border-radius:3px;background:var(--ac)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid var(--ac);margin-top:-8px;box-shadow:0 1px 3px #0003}
+input[type=range]::-moz-range-thumb{width:17px;height:17px;border-radius:50%;background:#fff;border:3px solid var(--ac);box-shadow:0 1px 3px #0003}
+input[type=range]:disabled{opacity:.4;cursor:default}
+.segw{margin:0 0 14px}
+.segw:last-child{margin-bottom:0}
+.seg{display:flex;flex-wrap:wrap;gap:4px;background:#eef1f5;border-radius:12px;padding:4px}
+.seg button{flex:1 1 auto;border:0;background:none;border-radius:9px;padding:7px 11px;font-size:14.5px;font-weight:600;color:var(--mut);cursor:pointer;line-height:1.25}
+.seg button:hover{color:var(--ink)}
+.seg button[aria-checked=true]{background:#fff;color:var(--acd);box-shadow:0 1px 3px #0002}
+.sl{font-size:14px;color:var(--mut);margin:0 0 5px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 13px}
+.btns:last-child{margin-bottom:0}
+.btn{border:1px solid var(--ac);background:var(--ac);color:#fff;border-radius:11px;padding:9px 15px;font-size:15px;font-weight:650;cursor:pointer;line-height:1.25;flex:1 1 auto}
+.btn:hover{background:var(--acd);border-color:var(--acd)}
+.btn.g{background:#fff;color:var(--acd);border-color:var(--line)}
+.btn.g:hover{background:var(--acl);border-color:var(--ac)}
+.btn.sm{padding:6px 12px;font-size:14px;flex:none}
+.btn:disabled{opacity:.42;cursor:default;pointer-events:none}
+:is(button,a,input,select,textarea,summary):focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:7px 0;font-size:15px;cursor:pointer;border-top:1px solid #eef1f5}
+.sw:first-child{border-top:0;padding-top:0}
+.sw:last-child{padding-bottom:0}
+.sw input{position:absolute;opacity:0;width:0;height:0}
+.sw i{width:44px;height:26px;border-radius:13px;background:#c9d1dc;position:relative;flex:none;transition:background .15s}
+.sw i:after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .15s;box-shadow:0 1px 2px #0003}
+.sw input:checked+i{background:var(--ac)}
+.sw input:checked+i:after{left:21px}
+.sw input:focus-visible+i{outline:3px solid var(--ac);outline-offset:2px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:10px}
+.kpi{background:#f7f9fb;border:1px solid #e8ecf1;border-radius:12px;padding:9px 12px;min-width:0}
+.kpi small{display:block;font-size:13px;line-height:1.3;color:var(--mut)}
+.kpi>b{display:block;font-size:23px;line-height:1.25;letter-spacing:-.02em;font-variant-numeric:tabular-nums;font-weight:720;overflow-wrap:anywhere}
+.kpi>b .m{font-size:1em}
+.kpi.big{grid-column:1/-1}
+.kpi.big>b{font-size:34px}
+.kpi.a{background:var(--acl);border-color:transparent}.kpi.a>b{color:var(--acd)}
+.kpi.h{background:var(--hotl);border-color:transparent}.kpi.h>b{color:var(--hotd)}
+.msg{border-radius:12px;padding:10px 13px;font-size:15px;line-height:1.45;background:#f1f4f8;border-left:4px solid #b9c3d1}
+.msg.ok{background:var(--okl);border-color:var(--ok)}
+.msg.no{background:var(--badl);border-color:var(--bad)}
+.msg.hi{background:var(--hotl);border-color:var(--hot)}
+.try ol{margin:0 0 -11px;padding:0;list-style:none;counter-reset:t}
+.try li{counter-increment:t;position:relative;padding:0 0 11px 35px;font-size:15.5px;line-height:1.45}
+.try li:before{content:counter(t);position:absolute;left:0;top:0;width:24px;height:24px;border-radius:50%;background:var(--acl);color:var(--acd);font-weight:750;font-size:13px;display:grid;place-items:center}
+table.tb{border-collapse:collapse;width:100%;font-size:14.5px;font-variant-numeric:tabular-nums}
+.tb th,.tb td{border:1px solid var(--line);padding:5px 8px;text-align:center}
+.tb th{background:var(--acl);color:var(--acd);font-weight:650}
+.tb td.l,.tb th.l{text-align:left}
+.tb tr.on td{background:var(--hotl);font-weight:650}
+.tb tr.off td{color:#8a94a3}
+.scroll{overflow:auto;max-height:290px}
+.cv{display:inline-grid;font-family:var(--m);border-left:2px solid;border-right:2px solid;border-radius:9px/14px;padding:1px 8px;text-align:center;line-height:1.28;vertical-align:middle;font-size:16.5px;font-style:normal}
+.eq{font-family:var(--m);font-size:18px}
+input[type=number],input[type=text],select,textarea{border:1px solid var(--line);border-radius:9px;padding:7px 9px;background:#fff;width:100%}
+input[type=number]{font-variant-numeric:tabular-nums;text-align:center;padding:6px 4px}
+dialog{border:0;border-radius:20px;padding:24px 26px;max-width:560px;width:calc(100% - 28px);box-shadow:0 20px 60px #0004;color:var(--ink)}
+dialog::backdrop{background:#101828a0}
+dialog h2{margin:0 0 10px;font-size:22px;letter-spacing:-.015em}
+dialog p,dialog li{font-size:16px;line-height:1.55}
+dialog ul{padding-left:20px;margin:8px 0 18px}
+dialog li{margin-bottom:6px}
+footer{max-width:1280px;margin:0 auto;padding:0 20px 26px;color:var(--mut);font-size:13.5px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:940px){.lay{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.mainc,.side{display:contents}.lay .card,.lay .msg{order:var(--o,5);grid-column:1/-1}main{padding:12px 10px 24px}.head h1{font-size:23px}.head p{font-size:16px}.bar{padding:8px 12px}.card{padding:14px}.stage{padding:7px}}
+@media (min-width:640px) and (max-width:940px){.lay .side .card:not(.wide){grid-column:auto}}
+@media (max-width:640px){.try ol{columns:1}.bar{gap:9px}.sec{font-size:12px;padding:4px 9px;min-width:0;overflow:hidden;text-overflow:ellipsis}.tb th,.tb td{padding:5px 3px;font-size:13.5px}.kpi.big>b{font-size:30px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media print{.bar button,.side .btns{display:none}}
+
+.eqb .seg button{font-size:15px;padding:8px 5px;flex:1 1 44%;white-space:nowrap}
+</style>
+</head>
+<body style="--ac:#76528b;--acd:#523663;--acl:#f3edf6;--hot:#d2501a;--hotl:#fdebe1;--hotd:#96380e">
+<header class="bar"><a class="brand" href="./" title="All applets"><svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#76528b"/><path d="M6 29C13 29 14 11 20 11S27 29 34 29" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle cx="20" cy="11" r="3.6" fill="#fff"/><path d="M6 33H34" stroke="#fff" stroke-width="1.6" opacity=".55"/></svg><span>MAI Lab</span></a><span class="sec">AHL 5.15</span><span class="sp"></span><button type="button" class="btn g sm" id="howb">How it works</button></header>
+<main>
+<div class="head"><h1>Follow the arrows</h1><p>You know the direction at every point. Where does the path go?</p></div>
+<div class="lay">
+<div class="mainc">
+<section class="card stage" id="g" style="--o:1"><div class="hint" id="hi"></div></section>
+<section class="card try wide" style="--o:9"><h2>Try this</h2><ol><li>Move the point to five different places and keep the curves. Do two solution curves ever cross?</li><li>Compare the first two equations. In which field are all lines of a row parallel, and in which all lines of a column? Why?</li><li>Choose the logistic equation. What happens in the long run if you start above 4, between 0 and 4, below 0?</li><li>Choose “Sketch”. Draw the curve through the point before you look at the solution.</li></ol></section>
+</div>
+<div class="side">
+<section class="card" id="c" style="--o:2"></section>
+<section class="card" style="--o:3"><div class="kpis" id="k"></div></section>
+<div class="msg wide" id="m" style="--o:4" aria-live="polite"></div>
+<section class="card" id="p" style="--o:5"></section>
+</div>
+</div>
+</main>
+<footer>MAI Lab · Differential equations · AHL 5.15 · Works without an account. Nothing you do here is sent or stored.</footer>
+<dialog id="how" aria-labelledby="howt"><h2 id="howt">How it works</h2><ul><li>Every short line shows the gradient at its point, calculated with the differential equation. The curve through your point follows these lines everywhere.</li><li>Tap any place or drag the point. “Keep this curve” leaves the curve in the picture, so that you can compare several solutions.</li><li>In “Match” you see a field and four equations. Look for places where the gradient is 0, and for rows or columns with parallel lines.</li></ul><div class="btns" style="margin:0"><button type="button" class="btn" id="howx">Start</button></div></dialog>
+<script>
+'use strict';
+/* MAI Lab: small shared library (numbers, probability, drawing, controls). No external files, nothing is sent or stored. */
+const NS = 'http://www.w3.org/2000/svg';
+const q = (s, r = document) => r.querySelector(s), qa = (s, r = document) => [...r.querySelectorAll(s)];
+const clamp = (x, a, b) => x < a ? a : x > b ? b : x;
+const sum = a => a.reduce((s, x) => s + x, 0);
+const range = (n, f = i => i) => Array.from({length: n}, (_, i) => f(i));
+const hash = () => decodeURIComponent(location.hash.slice(1));
+
+/* ---------- numbers as in IB papers: true minus sign, thin space in groups of three from five digits */
+function num(x, d = 2, keep = false) {
+  if (!Number.isFinite(x)) return '–';
+  let s = Math.abs(x).toFixed(d); if (!keep && d) s = s.replace(/\.?0+$/, '');
+  let [a, b] = s.split('.'); if (a.length > 4) a = a.replace(/\B(?=(\d{3})+$)/g, '\u2009');
+  return (x < 0 && +s !== 0 ? '−' : '') + (b ? a + '.' + b : a);
+}
+function sf(x, n = 3) {
+  if (!Number.isFinite(x)) return '–'; if (x === 0) return '0';
+  const r = +x.toPrecision(n); return num(r, Math.max(0, n - 1 - Math.floor(Math.log10(Math.abs(r)) + 1e-12)), true);
+}
+const pc = (x, d = 1) => num(100 * x, d) + '%';
+
+/* ---------- random numbers: ?seed=1 gives a repeatable run */
+let rnd = Math.random;
+function seed(a) { rnd = () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+{ const s = new URLSearchParams(location.search).get('seed'); if (s) seed(+s); }
+const ri = (a, b) => a + Math.floor(rnd() * (b - a + 1));                       /* integer from a to b */
+const rnorm = () => { let u = 0; while (!u) u = rnd(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * rnd()); };
+const rexp = m => -m * Math.log(1 - rnd());
+const pick = p => { let u = rnd(), i = 0; while (i < p.length - 1 && (u -= p[i]) >= 0) i++; return i; };       /* index with the probabilities p */
+const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = ri(0, i); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+/* ---------- probability */
+const normPdf = (x, m = 0, s = 1) => Math.exp(-(((x - m) / s) ** 2) / 2) / (s * 2.5066282746310002);
+function normCdf(x, m = 0, s = 1) {
+  const z = (x - m) / s, a = Math.abs(z); let c = 0;
+  if (a <= 37) {
+    const e = Math.exp(-a * a / 2); let b;
+    if (a < 7.07106781186547) {
+      b = 3.52624965998911e-2 * a + .700383064443688; for (const k of [6.37396220353165, 33.912866078383, 112.079291497871, 221.213596169931, 220.206867912376]) b = b * a + k; c = e * b;
+      b = 8.83883476483184e-2 * a + 1.75566716318264; for (const k of [16.064177579207, 86.7807322029461, 296.564248779674, 637.333633378831, 793.826512519948, 440.413735824752]) b = b * a + k; c /= b;
+    } else { b = a + .65; for (const k of [4, 3, 2, 1]) b = a + k / b; c = e / b / 2.506628274631; }
+  }
+  return z > 0 ? 1 - c : c;
+}
+function bisect(f, a, b, n = 80) { let s = f(a) < 0; for (let i = 0; i < n; i++) { const c = (a + b) / 2; if (f(c) < 0 === s) a = c; else b = c; } return (a + b) / 2; }
+const normInv = (p, m = 0, s = 1) => m + s * bisect(z => normCdf(z) - p, -12, 12);
+const LF = [0]; function lfact(n) { while (LF.length <= n) LF.push(LF[LF.length - 1] + Math.log(LF.length)); return LF[n]; }
+const nCr = (n, k) => k < 0 || k > n ? 0 : Math.round(Math.exp(lfact(n) - lfact(k) - lfact(n - k)));
+const binomP = (n, p, k) => k < 0 || k > n ? 0 : p <= 0 ? +(k === 0) : p >= 1 ? +(k === n) : Math.exp(lfact(n) - lfact(k) - lfact(n - k) + k * Math.log(p) + (n - k) * Math.log(1 - p));
+const poisP = (m, k) => k < 0 ? 0 : m <= 0 ? +(k === 0) : Math.exp(-m + k * Math.log(m) - lfact(k));
+function lgam(x) { const g = [76.18009172947146, -86.50532032941677, 24.01409824083091, -1.231739572450155, .1208650973866179e-2, -.5395239384953e-5]; let t = x + 5.5, s = 1.000000000190015; t -= (x + .5) * Math.log(t); g.forEach((c, i) => s += c / (x + i + 1)); return -t + Math.log(2.5066282746310005 * s / x); }
+function ibeta(x, a, b) {
+  if (x <= 0) return 0; if (x >= 1) return 1; if (x > (a + 1) / (a + b + 2)) return 1 - ibeta(1 - x, b, a);
+  let c = 1, d = 1 - (a + b) * x / (a + 1); d = 1 / (Math.abs(d) < 1e-300 ? 1e-300 : d); let h = d;
+  for (let m = 1; m < 500; m++) {
+    let k = m * (b - m) * x / ((a + 2 * m - 1) * (a + 2 * m)); d = 1 / (1 + k * d); c = 1 + k / c; h *= d * c;
+    k = -(a + m) * (a + b + m) * x / ((a + 2 * m) * (a + 2 * m + 1)); d = 1 / (1 + k * d); c = 1 + k / c; const e = d * c; h *= e; if (Math.abs(e - 1) < 1e-14) break;
+  }
+  return Math.exp(lgam(a + b) - lgam(a) - lgam(b) + a * Math.log(x) + b * Math.log(1 - x)) * h / a;
+}
+const tCdf = (t, v) => { const p = ibeta(v / (v + t * t), v / 2, .5) / 2; return t > 0 ? 1 - p : p; };
+const tInv = (p, v) => bisect(t => tCdf(t, v) - p, -1000, 1000, 90);
+
+/* ---------- statistics (quartiles as on the TI-Nspire: medians of the two halves) */
+const mean = a => sum(a) / a.length;
+const sd = a => { const m = mean(a); return Math.sqrt(sum(a.map(x => (x - m) ** 2)) / a.length); };
+const med = a => { const s = [...a].sort((x, y) => x - y), n = s.length; return n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2; };
+const five = a => { const s = [...a].sort((x, y) => x - y), n = s.length, h = Math.floor(n / 2); return n < 2 ? [s[0], s[0], s[0], s[0], s[0]] : [s[0], med(s.slice(0, h)), med(s), med(s.slice(n - h)), s[n - 1]]; };
+function lin(x, y) { const a = mean(x), b = mean(y); let p = 0, u = 0, v = 0; x.forEach((t, i) => { p += (t - a) * (y[i] - b); u += (t - a) ** 2; v += (y[i] - b) ** 2; }); return {r: u && v ? p / Math.sqrt(u * v) : NaN, m: p / u, c: b - p / u * a}; }
+const ranks = a => a.map(x => 1 + a.filter(y => y < x).length + (a.filter(y => y === x).length - 1) / 2);
+const spear = (x, y) => lin(ranks(x), ranks(y)).r;
+
+/* ---------- drawing: every helper returns SVG text */
+const f1 = x => Math.round(x * 100) / 100;
+const at = o => Object.entries(o).map(([k, v]) => v === undefined || v === null || v === false ? '' : ` ${k}="${v}"`).join('');
+const LN = (x1, y1, x2, y2, o = {}) => `<line x1="${f1(x1)}" y1="${f1(y1)}" x2="${f1(x2)}" y2="${f1(y2)}"${at({stroke: '#1b2431', 'stroke-width': 1.5, ...o})}/>`;
+const RC = (x, y, w, h, o = {}) => `<rect x="${f1(x)}" y="${f1(y)}" width="${f1(Math.max(0, w))}" height="${f1(Math.max(0, h))}"${at(o)}/>`;
+const CR = (x, y, r, o = {}) => `<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(r)}"${at(o)}/>`;
+const PT = (d, o = {}) => `<path d="${d}"${at({fill: 'none', ...o})}/>`;
+const G = (s, o = {}) => `<g${at(o)}>${s}</g>`;
+const pl = (p, close) => 'M' + p.map(([x, y]) => f1(x) + ',' + f1(y)).join('L') + (close ? 'Z' : '');
+/* text; o: a = anchor, z = size, b = bold, c = colour, m = italic mathematics, halo = white border */
+const TX = (x, y, s, {a = 'middle', z = 13, b, c = '#586375', m, halo, ...o} = {}) => `<text x="${f1(x)}" y="${f1(y)}"${at({'text-anchor': a, 'font-size': z, 'font-weight': b ? (b === true || b === 1 ? 700 : b) : undefined, fill: c, class: m ? 'mt' : undefined, ...(halo ? {stroke: halo === true ? '#fff' : halo, 'stroke-width': 4, 'stroke-linejoin': 'round', style: 'paint-order:stroke'} : {}), ...o})}>${s}</text>`;
+function arrow(x1, y1, x2, y2, {c = '#1b2431', w = 3, h = 12, o = {}} = {}) {
+  const L = Math.hypot(x2 - x1, y2 - y1); if (L < .5) return CR(x1, y1, w, {fill: c}); const k = Math.min(h, L * .6), u = (x2 - x1) / L, v = (y2 - y1) / L, bx = x2 - k * u, by = y2 - k * v;
+  return LN(x1, y1, bx + u, by + v, {stroke: c, 'stroke-width': w, 'stroke-linecap': 'round', ...o}) + PT(pl([[x2, y2], [bx - k * .42 * v, by + k * .42 * u], [bx + k * .42 * v, by - k * .42 * u]], 1), {fill: c, ...o});
+}
+const step = (span, n) => { const s = span / n, p = 10 ** Math.floor(Math.log10(s)), k = s / p; return (k < 1.5 ? 1 : k < 3.5 ? 2 : k < 7.5 ? 5 : 10) * p; };
+const ticks = (a, b, s) => { const o = []; for (let i = Math.ceil(a / s - 1e-9); i * s <= b + s * 1e-9; i++) o.push(+(i * s).toPrecision(12)); return o; };
+const dec = s => Math.max(0, -Math.floor(Math.log10(s) + 1e-9));
+/* a rectangle with scales; l r t b in pixels, x and y = [min, max] */
+function frame({l, r, t, b, x, y}) {
+  const X = v => l + (v - x[0]) / (x[1] - x[0]) * (r - l), Y = v => b - (v - y[0]) / (y[1] - y[0]) * (b - t);
+  return {X, Y, l, r, t, b, x, y, ix: p => x[0] + (p - l) / (r - l) * (x[1] - x[0]), iy: p => y[0] + (b - p) / (b - t) * (y[1] - y[0]),
+    xax({s, label = '', fmt, grid, at: A, base = b, z = 13} = {}) {
+      s = s || step(x[1] - x[0], (r - l) / 75); const v = A || ticks(x[0], x[1], s), f = fmt || (w => num(w, dec(s)));
+      return v.map(w => (grid ? LN(X(w), t, X(w), b, {stroke: 'var(--grid)', 'stroke-width': 1}) : '') + LN(X(w), base, X(w), base + 5, {stroke: '#8b95a5', 'stroke-width': 1}) + TX(X(w), base + 19, f(w), {z})).join('') + LN(l, base, r, base, {stroke: '#8b95a5', 'stroke-width': 1.3}) + (label ? TX((l + r) / 2, base + 37, label, {z: 13.5, c: '#1b2431'}) : '');
+    },
+    yax({s, label = '', fmt, grid = true, z = 13, n} = {}) {
+      s = s || step(y[1] - y[0], n || (b - t) / 48); const f = fmt || (w => num(w, dec(s)));
+      return ticks(y[0], y[1], s).map(w => (grid ? LN(l, Y(w), r, Y(w), {stroke: 'var(--grid)', 'stroke-width': 1}) : '') + TX(l - 8, Y(w) + 4.5, f(w), {a: 'end', z})).join('') + (label ? TX(14, (t + b) / 2, label, {z: 13.5, c: '#1b2431', transform: `rotate(-90 14 ${f1((t + b) / 2)})`}) : '');
+    }};
+}
+/* smooth line through points */
+const spline = p => 'M' + p[0].map(f1) + range(p.length - 1, i => { const a = p[Math.max(0, i - 1)], b = p[i], c = p[i + 1], d = p[Math.min(p.length - 1, i + 2)]; return `C${f1(b[0] + (c[0] - a[0]) / 6)},${f1(b[1] + (c[1] - a[1]) / 6)} ${f1(c[0] - (d[0] - b[0]) / 6)},${f1(c[1] - (d[1] - b[1]) / 6)} ${f1(c[0])},${f1(c[1])}`; }).join('');
+const curve = (f, a, b, F, n = 160) => range(n + 1, i => { const v = a + (b - a) * i / n; return [F.X(v), F.Y(f(v))]; });
+function box(F, y, h, v, o = {}) {                                                         /* box plot of five numbers */
+  const c = o.c || 'var(--ac)', k = v.map(F.X), s = {stroke: c, 'stroke-width': 2};
+  return LN(k[0], y, k[1], y, s) + LN(k[3], y, k[4], y, s) + LN(k[0], y - h / 3, k[0], y + h / 3, s) + LN(k[4], y - h / 3, k[4], y + h / 3, s) + RC(k[1], y - h / 2, k[3] - k[1], h, {fill: 'var(--acl)', stroke: c, 'stroke-width': 2, rx: 3}) + LN(k[2], y - h / 2, k[2], y + h / 2, {...s, 'stroke-width': 3.4});
+}
+
+/* a drawing that fits its card; draw(w, h) returns SVG text. Handles have data-d="name:index", buttons in the drawing data-k="name:index". */
+class Stage {
+  constructor(host, {height, draw, label = '', drag = {}, click = {}, key = {}}) {
+    this.host = q(host); this.hf = height; this.f = draw; this.dr = drag; this.ck = click; this.ky = key; this.now = null; let tap = null, seen = false;
+    const s = this.svg = document.createElementNS(NS, 'svg'); s.setAttribute('role', 'group'); s.setAttribute('aria-label', label); const t = q('h2', this.host); if (t) t.after(s); else this.host.prepend(s);
+    /* A tap is read from pointerdown and pointerup, not from "click": a picture that is redrawn in between (an animation) would lose the click. */
+    const fire = (d, p) => { if (d) { const [k, i] = d.split(':'); this.ck[k]?.(i, ...p); } else this.ck.any?.(...p); };
+    s.addEventListener('pointerdown', e => { if (e.button || !e.isPrimary || this.now) return; const n = e.target.closest('[data-d]'); seen = true; if (!n) { tap = {id: e.pointerId, x: e.clientX, y: e.clientY, k: e.target.closest('[data-k]')?.dataset.k || ''}; return; } const [k, i] = n.dataset.d.split(':'); this.now = [k, i]; this.pid = e.pointerId; s.setPointerCapture(e.pointerId); e.preventDefault(); n.focus({preventScroll: true}); const p = this.pt(e); this.wait = true; this.dr[k].start?.(i, ...p); this.wait = false; });
+    s.addEventListener('pointermove', e => { if (this.now && e.pointerId === this.pid) this.dr[this.now[0]].move(this.now[1], ...this.pt(e), e); });
+    const up = e => { if (this.now && e.pointerId === this.pid) { const [k, i] = this.now; this.now = null; this.dr[k].end?.(i); } }; s.addEventListener('pointerup', up); s.addEventListener('pointercancel', up);
+    addEventListener('pointerup', e => { const p = tap; if (!p || e.pointerId !== p.id) return; tap = null; const n = document.elementFromPoint(e.clientX, e.clientY); if (!n || !s.contains(n)) return; const k = n.closest('[data-k]')?.dataset.k || ''; if (k === p.k && (k || Math.hypot(e.clientX - p.x, e.clientY - p.y) < 12)) fire(k, this.pt(e)); });
+    addEventListener('pointercancel', e => { if (tap && e.pointerId === tap.id) { tap = null; seen = false; } });
+    s.addEventListener('click', e => { if (seen) { seen = false; return; } fire(e.target.closest('[data-k]')?.dataset.k || '', this.pt(e)); });      /* clicks without a pointer: screen readers */
+    s.addEventListener('touchstart', e => { if (e.target.closest('[data-d]')) e.preventDefault(); }, {passive: false});
+    s.addEventListener('keydown', e => {
+      const n = e.target.closest('[data-d],[data-k]'); if (!n) return; const a = {ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1]}[e.key];
+      if (n.dataset.d && a) { const [k, i] = n.dataset.d.split(':'); if (this.ky[k]) { this.ky[k](i, ...a); e.preventDefault(); } } else if (n.dataset.k && (e.key === 'Enter' || e.key === ' ')) { const [k, i] = n.dataset.k.split(':'); this.ck[k](i); e.preventDefault(); }
+    });
+    new ResizeObserver(() => this.fit()).observe(this.host); this.fit();
+  }
+  pt(e) { const r = this.svg.getBoundingClientRect(); return [(e.clientX - r.left) * this.w / r.width, (e.clientY - r.top) * this.h / r.height]; }
+  fit() { const cs = getComputedStyle(this.host), w = Math.round(this.host.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)); if (w < 50 || w === this.w) return; this.w = w; this.resize(); }
+  resize() { if (!this.w) return; this.h = Math.round(this.hf(this.w)); this.svg.setAttribute('viewBox', `0 0 ${this.w} ${this.h}`); this.svg.style.height = this.h + 'px'; this.draw(); }
+  draw() {
+    if (!this.w) return; if (this.wait) return void requestAnimationFrame(() => this.draw());       /* do not remove a handle while a finger lands on it: the page would scroll */
+    const a = document.activeElement, f = a && this.svg.contains(a) ? a.dataset.d ? `[data-d="${a.dataset.d}"]` : a.dataset.k ? `[data-k="${a.dataset.k}"]` : 0 : 0;
+    this.svg.innerHTML = this.f(this.w, this.h, this); if (f) this.svg.querySelector(f)?.focus({preventScroll: true});
+  }
+}
+/* screen height that is left for the drawing on a computer, a fixed ratio on a phone */
+const tall = (w, lo, hi, ph = 1, off = 215) => w < 620 ? Math.round(w * ph) : clamp(innerHeight - off, lo, hi);
+
+/* ---------- controls */
+let uid = 0;
+const mk = (tag, cls, html = '') => { const e = document.createElement(tag); if (cls) e.className = cls; e.innerHTML = html; return e; };
+const H = h => typeof h === 'string' ? q(h) : h;
+function slider(host, {label, min, max, step: st = 1, value, fmt = v => num(v, 4), on = () => {}, say}) {
+  const id = 'c' + ++uid, d = mk('div', 'ctl', `<div class="cl"><label for="${id}">${label}</label><output for="${id}"></output></div><div class="cr"><button type="button" class="stp" aria-label="smaller">−</button><input type="range" id="${id}"><button type="button" class="stp" aria-label="larger">+</button></div>`);
+  const i = q('input', d), o = q('output', d), [m, p] = qa('.stp', d); let v;
+  const api = {el: d, get value() { return v; }, set(x, fire = true) { v = clamp(+(Math.round((x - min) / st) * st + min).toFixed(8), min, max); i.value = v; o.innerHTML = fmt(v); i.setAttribute('aria-valuetext', say ? say(v) : o.textContent); i.style.setProperty('--f', (v - min) / (max - min) * 100 + '%'); if (fire) on(v); },
+    limits(a, b, c = st) { min = a; max = b; st = c; Object.assign(i, {min: a, max: b, step: c}); api.set(v, false); }, off(b) { i.disabled = m.disabled = p.disabled = b; }, show(b) { d.hidden = !b; }};
+  Object.assign(i, {min, max, step: st}); i.addEventListener('input', () => api.set(+i.value));
+  const hold = (b, s) => { let t; const stop = () => clearTimeout(t); b.addEventListener('pointerdown', e => { if (e.button) return; const go = w => { api.set(v + s * st); t = setTimeout(go, w, 70); }; go(420); }); for (const e of ['pointerup', 'pointerleave', 'pointercancel']) b.addEventListener(e, stop); b.addEventListener('contextmenu', e => e.preventDefault()); b.addEventListener('click', e => { if (!e.detail) api.set(v + s * st); }); };                      /* detail 0: keyboard or screen reader */
+  hold(m, -1); hold(p, 1); H(host).append(d); api.set(value, false); return api;
+}
+function seg(host, {label, items, value, on = () => {}}) {
+  const w = mk('div', 'segw', label ? `<div class="sl">${label}</div>` : ''), d = mk('div', 'seg'); d.setAttribute('role', 'radiogroup'); if (label) d.setAttribute('aria-label', label.replace(/<[^>]+>/g, '')); w.append(d); let v;
+  const b = items.map(([k, t]) => { const x = mk('button', '', t); x.type = 'button'; x.setAttribute('role', 'radio'); x.onclick = () => api.set(k); d.append(x); return x; });
+  d.addEventListener('keydown', e => { const s = {ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1}[e.key]; if (s) { e.preventDefault(); const j = items.findIndex(z => z[0] === v), i = j < 0 ? (s > 0 ? 0 : items.length - 1) : (j + s + items.length) % items.length; api.set(items[i][0]); b[i].focus(); } });
+  const api = {el: w, get value() { return v; }, set(k, fire = true) { v = k; b.forEach((x, i) => { const c = items[i][0] === k; x.setAttribute('aria-checked', c); x.tabIndex = c || (!i && !items.some(z => z[0] === k)) ? 0 : -1; }); if (fire) on(k); }};
+  H(host).append(w); api.set(value, false); return api;
+}
+function toggle(host, {label, value = false, on = () => {}}) {
+  const d = mk('label', 'sw', `<span>${label}</span><input type="checkbox" role="switch"><i></i>`), i = q('input', d); i.checked = value; i.onchange = () => on(i.checked); H(host).append(d);
+  return {el: d, get value() { return i.checked; }, set(b, fire = true) { i.checked = b; if (fire) on(b); }};
+}
+function btns(host, list) { const d = mk('div', 'btns'), r = list.map(([t, f, c = '']) => { const b = mk('button', 'btn ' + c, t); b.type = 'button'; b.onclick = f; d.append(b); return b; }); H(host).append(d); return r; }
+function kpi(host, label, cls = '') { const d = mk('div', 'kpi ' + cls, `<small>${label}</small><b>–</b>`); H(host).append(d); return {el: d, set(h) { d.lastElementChild.innerHTML = h; }, label(h) { q('small', d).innerHTML = h; }}; }
+function msg(sel, html, kind = '') { const e = q(sel); if (e.dataset.h === html + kind) return; e.dataset.h = html + kind; e.className = 'msg ' + kind; e.innerHTML = html; e.hidden = !html; }
+function ticker(f) { let id = 0, last = 0; const loop = t => { id = requestAnimationFrame(loop); const dt = clamp((t - last) / 1000, 0, .1); last = t; f(dt); }; return {get on() { return !!id; }, start() { if (!id) { last = performance.now(); id = requestAnimationFrame(loop); } }, stop() { cancelAnimationFrame(id); id = 0; }}; }
+const col = (...v) => `<span class="cv">${v.map(x => `<span>${x}</span>`).join('')}</span>`;
+const still = matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+addEventListener('hashchange', () => location.reload());                        /* another #start in the same tab */
+addEventListener('DOMContentLoaded', () => { const d = q('#how'); if (d) { q('#howb').onclick = () => d.showModal(); q('#howx').onclick = () => d.close(); d.addEventListener('click', e => { if (e.target === d) d.close(); }); } });
+/* helpers for the calculus applets: coordinate systems with axes through the origin, graphs, handles, equations */
+const MI = s => `<tspan class="mt">${s}</tspan>`, V_ = s => `<span class="m">${s}</span>`;
+let clipN = 0;
+function plane(o) {
+  const F = frame(o);
+  F.clip = s => { const id = 'cp' + (clipN = (clipN + 1) % 1e6); return `<clipPath id="${id}"><rect x="${f1(F.l)}" y="${f1(F.t)}" width="${f1(F.r - F.l)}" height="${f1(F.b - F.t)}"/></clipPath><g clip-path="url(#${id})">${s}</g>`; };
+  /* axes through the origin (or at the edge, when 0 is outside); numbers that would lie on the other axis are moved or left out */
+  F.axes = ({sx, sy, xl = MI('x'), yl = MI('y'), grid = true, fx, fy, z = 13, bg = '#fff', c = '#4a5568', hide = [], hidey = [], ends = true, low = false} = {}) => {
+    sx = sx || step(F.x[1] - F.x[0], (F.r - F.l) / 66); sy = sy || step(F.y[1] - F.y[0], (F.b - F.t) / 42); fx = fx || (v => num(v, dec(sx))); fy = fy || (v => num(v, dec(sy)));
+    const x0 = clamp(0, ...F.x), y0 = clamp(0, ...F.y), X0 = F.X(x0), Y0 = F.Y(y0), inx = F.x[0] < 0 && F.x[1] > 0, iny = F.y[0] < 0 && F.y[1] > 0; let s = '';
+    if (grid) { ticks(...F.x, sx).forEach(v => s += LN(F.X(v), F.t, F.X(v), F.b, {stroke: 'var(--grid)', 'stroke-width': 1})); ticks(...F.y, sy).forEach(v => s += LN(F.l, F.Y(v), F.r, F.Y(v), {stroke: 'var(--grid)', 'stroke-width': 1})); }
+    s += arrow(F.l, Y0, F.r + (ends ? 8 : 0), Y0, {c, w: 1.6, h: 9}) + arrow(X0, F.b, X0, F.t - (ends ? 8 : 0), {c, w: 1.6, h: 9});
+    ticks(...F.x, sx).forEach(v => { if (Math.abs(v) < 1e-9 && (inx || iny) || F.X(v) > F.r - 10 || hide.includes(v)) return; s += LN(F.X(v), Y0 - 3.5, F.X(v), Y0 + 3.5, {stroke: c, 'stroke-width': 1.3}) + TX(F.X(v), low ? F.b + 17 : Y0 + 17, fx(v), {z, halo: bg}); });
+    ticks(...F.y, sy).forEach(v => { if (Math.abs(v) < 1e-9 && (inx || iny) || F.Y(v) < F.t + 7 || hidey.includes(v)) return; s += LN(X0 - 3.5, F.Y(v), X0 + 3.5, F.Y(v), {stroke: c, 'stroke-width': 1.3}) + TX(X0 - 8, F.Y(v) + 4.5, fy(v), {a: 'end', z, halo: bg}); });
+    if (low) s += TX(X0, F.b + 17, fx(0), {z, halo: bg}) + (iny ? TX(X0 - 8, Y0 + 4.5, '0', {a: 'end', z, halo: bg}) : ''); else if (inx || iny) s += TX(X0 - 8, Y0 + 16, '0', {a: 'end', z, halo: bg});
+    return s + TX(F.r + 6, Y0 - 9, xl, {a: 'end', z: z + 1.5, c: '#1b2431', halo: bg}) + TX(X0 + 11, F.t + 5, yl, {a: 'start', z: z + 1.5, c: '#1b2431', halo: bg});
+  };
+  return F;
+}
+/* path of a graph; values far outside the window are cut, gaps where f is not defined */
+function gpath(f, a, b, F, n = 260) {
+  const d = F.y[1] - F.y[0], lo = F.y[0] - d, hi = F.y[1] + d; let s = '', pen = false, was = 0;
+  for (let i = 0; i <= n; i++) { const x = a + (b - a) * i / n, y = f(x); if (!Number.isFinite(y)) { pen = false; continue; } const k = y < lo ? -1 : y > hi ? 1 : 0; if (k && was === -k) pen = false; was = k; s += (pen ? 'L' : 'M') + f1(F.X(x)) + ',' + f1(F.Y(clamp(y, lo, hi))); pen = true; }
+  return s;
+}
+/* handle that can be dragged with a mouse, a finger or the arrow keys */
+const knob = (x, y, id, lab, {c = 'var(--hot)', r = 9, v, fill = '#fff', hit = 22} = {}) => G(CR(x, y, hit, {fill: 'transparent'}) + CR(x, y, r, {fill, stroke: c, 'stroke-width': 3.6}) + CR(x, y, r + 5.5, {class: 'ring'}), {'data-d': id, tabindex: 0, role: 'slider', 'aria-label': lab, 'aria-valuetext': v});
+const dot = (x, y, c = '#1b2431', r = 5.5) => CR(x, y, r, {fill: c, stroke: '#fff', 'stroke-width': 1.6});
+/* a number with at most n decimals, and "=" only when nothing was cut off */
+const eqs = (x, d = 3) => (Math.abs(x - +x.toFixed(d)) < 1e-9 ? '= ' : '≈ ') + num(x, d);
+/* y = mx + c as HTML */
+function lineEq(m, c, d = 3, y = 'y', x = 'x') {
+  const r = v => +v.toFixed(d); m = r(m); c = r(c); const t = m === 0 ? '' : (m === 1 ? '' : m === -1 ? '−' : num(m, d)) + V_(x), k = c === 0 && t ? '' : t ? (c < 0 ? ' − ' : ' + ') + num(Math.abs(c), d) : num(c, d);
+  return `${V_(y)} = ${t}${k}`;
+}
+const snap = (v, s) => +(Math.round(v / s) * s).toFixed(8);
+
+</script>
+<script>
+const X1 = V_('x'), Y1 = V_('y'), D1 = `d${Y1}/d${X1} = `, DT = `d${V_('T')}/d${V_('t')} = `;
+/* q: scales of the same size on both axes; w: window; P: first point; i: what the picture shows; z: where the gradient is 0 */
+const EQ = {
+  x: {n: D1 + `½${X1}`, f: (x, y) => x / 2, q: 4.4, P: [-2, -1], i: `The gradient depends only on ${X1}. All lines of a column are parallel, and the solution curves are copies of each other, moved up or down.`, z: `The gradient is 0 for ${X1} = 0.`},
+  y: {n: D1 + `½${Y1}`, f: (x, y) => y / 2, q: 4.4, P: [-1, 1], i: `The gradient depends only on ${Y1}. All lines of a row are parallel. ${Y1} = 0 is a solution.`, z: `The gradient is 0 for ${Y1} = 0.`},
+  d: {n: D1 + `${X1} − ${Y1}`, f: (x, y) => x - y, q: 4.4, P: [-2, 2], i: `All solution curves come close to the straight line ${Y1} = ${X1} − 1.`, z: `The gradient is 0 where ${X1} = ${Y1}.`},
+  l: {n: D1 + `½${Y1}(4 − ${Y1})`, f: (x, y) => y * (4 - y) / 2, w: [[-.7, 7.4], [-1.5, 6.4]], P: [.5, .5], i: `${Y1} = 0 and ${Y1} = 4 are equilibrium solutions. Curves that start above 0 come close to ${Y1} = 4.`, z: `The gradient is 0 for ${Y1} = 0 and for ${Y1} = 4.`, t: 'logistic'},
+  o: {n: D1 + `−${X1}/${Y1}`, f: (x, y) => -x / y, q: 4.4, P: [1, 2.5], i: `The solution curves are half circles. On the ${X1}-axis the gradient is not defined, so each curve ends there.`, z: `The gradient is 0 for ${X1} = 0.`},
+  c: {n: DT + `−0.1(${V_('T')}−20)`, f: (x, y) => -.1 * (y - 20), w: [[-1.4, 43], [-9, 106]], P: [1, 84], i: 'A cup of tea in a room of 20 °C. Hot tea gets cooler, cold tea gets warmer. 20 °C is the equilibrium.', z: `The gradient is 0 for ${V_('T')} = 20.`, a: ['t', 'T']},
+  p: {n: D1 + `½${X1}${Y1}`, f: (x, y) => x * y / 2, q: 4.4, P: [-1, 1], i: `The gradient is 0 on both axes. The curves are symmetrical about the ${Y1}-axis.`, z: `The gradient is 0 for ${X1} = 0 and for ${Y1} = 0.`},
+  s: {n: D1 + `${X1} + ${Y1}`, f: (x, y) => x + y, q: 4.4, P: [-2, 1.5], i: `All curves go away from the straight line ${Y1} = −${X1} − 1, which is also a solution.`, z: `The gradient is 0 where ${Y1} = −${X1}.`},
+  m: {n: D1 + `−½${Y1}`, f: (x, y) => -y / 2, q: 4.4, P: [-2, 3], i: `All curves come close to the ${X1}-axis. The gradient depends only on ${Y1}.`, z: `The gradient is 0 for ${Y1} = 0.`},
+  k: {n: D1 + `cos ${X1}`, f: (x, y) => Math.cos(x), q: 4.4, P: [0, 0], i: `The gradient depends only on ${X1}. The curves are sine curves, moved up or down.`, z: `The gradient is 0 for ${X1} = ±½π.`}
+};
+let mode = 'see', eq = 'x', P = [-2, -1], K = [], sol = true, iso = false, D = [], done = false, opt = [], pick_ = '', bag = [];
+const cur = () => EQ[eq];
+const ms = seg('#c', {items: [['see', 'Explore'], ['draw', 'Sketch'], ['match', 'Match']], value: mode, on: k => { mode = k; if (k === 'match') next(); else if (k === 'draw') start(); setup(); }});
+const b1 = btns('#c', [['Keep this curve', () => { K.push([...P]); if (K.length > 14) K.shift(); all(); }], ['Clear', () => { K = []; all(); }, 'g']]);
+const b2 = btns('#c', [['New point', () => { start(); all(); }], ['Clear my sketch', () => { D = []; done = false; all(); }, 'g']]);
+const b3 = btns('#c', [['Next field', () => { next(); all(); }]]);
+const t1 = toggle('#c', {label: 'Show the solution curve', value: true, on: b => { sol = b; all(); }}), t2 = toggle('#c', {label: 'Show where the gradient is 0', on: b => { iso = b; all(); }});
+const ES = ['x', 'y', 'd', 'l', 'o', 'c'], es = seg('#p', {label: 'Differential equation', items: ES.map(k => [k, EQ[k].n]), value: eq, on: k => { eq = k; K = []; P = [...EQ[k].P]; if (mode === 'draw') start(); all(); }}); q('#p').classList.add('eqb');
+const ob = mk('div', 'eqb'); q('#c').append(ob); let os = null;
+const k1 = kpi('#k', 'position of the point'), k2 = kpi('#k', 'gradient at the point', 'h');
+function setup() { const v = (e, b) => e.style.display = b ? '' : 'none'; v(b1[0].parentNode, mode === 'see'); v(b2[0].parentNode, mode === 'draw'); v(b3[0].parentNode, mode === 'match'); v(t1.el, mode === 'see'); v(t2.el, mode === 'see'); v(q('#p'), mode !== 'match'); v(q('#k'), mode === 'see'); v(ob, mode === 'match'); all(); }
+function start() { const z = cur(), [a, b] = z.w ? z.w[0] : [-3.4, 3.4], [c, d] = z.w ? z.w[1] : [-3, 3]; let p, n = 0; do { p = [snap(a + (b - a) * (.12 + .3 * rnd()), z.a ? 1 : .5), snap(c + (d - c) * (.15 + .7 * rnd()), z.a ? 5 : .5)]; } while (n++ < 60 && (Math.abs(z.f(...p)) < (z.a ? .4 : .2) || Math.abs(z.f(...p)) > (z.a ? 9 : 2.5) || !Number.isFinite(z.f(...p)))); P = p; D = []; done = false; }
+function next() { if (!bag.length) bag = shuffle(Object.keys(EQ).filter(k => k !== 'c')); let k = bag.pop(); if (k === eq && bag.length) { bag.unshift(k); k = bag.pop(); } eq = k; K = []; pick_ = ''; opt = shuffle([k, ...shuffle(Object.keys(EQ).filter(j => j !== k && j !== 'c')).slice(0, 3)]); ob.innerHTML = ''; os = seg(ob, {label: 'Which equation belongs to this field?', items: opt.map(j => [j, EQ[j].n]), value: '', on: j => { pick_ = j; all(); }}); }
+/* solution curve: steps of equal length in the picture (Runge–Kutta), to both sides */
+function path(F, p0, f, dir) {
+  const ux = F.X(1) - F.X(0), uy = F.Y(0) - F.Y(1), g = (x, y) => { const m = f(x, y); if (!Number.isFinite(m)) return null; const L = Math.hypot(ux, m * uy); return [dir / L, dir * m / L, ux / L]; }, o = [[...p0]], h = 3; let [x, y] = p0, m0 = f(x, y);
+  for (let i = 0; i < 900; i++) { const a = g(x, y); if (!a || a[2] < .035) break; const b = g(x + h / 2 * a[0], y + h / 2 * a[1]); if (!b) break; const c = g(x + h / 2 * b[0], y + h / 2 * b[1]); if (!c) break; const d = g(x + h * c[0], y + h * c[1]); if (!d) break; x += h / 6 * (a[0] + 2 * b[0] + 2 * c[0] + d[0]); y += h / 6 * (a[1] + 2 * b[1] + 2 * c[1] + d[1]); const m = f(x, y); if (m * m0 < 0 && Math.abs(m) > 8 && Math.abs(m0) > 8) break; m0 = m; o.push([x, y]); if (x < F.x[0] || x > F.x[1] || y < F.y[0] - .3 * (F.y[1] - F.y[0]) || y > F.y[1] + .3 * (F.y[1] - F.y[0])) break; }
+  return o;
+}
+const whole = (F, p, f) => [...path(F, p, f, -1).reverse(), ...path(F, p, f, 1).slice(1)];
+const S = new Stage('#g', {label: 'Slope field', height: w => tall(w, 440, 660, 1.02, 175),
+  drag: {p: {move: (i, px, py) => put_(px, py)}, d: {start: (i, px, py) => { D = [[S.F.ix(px), S.F.iy(py)]]; done = false; all(); }, move: (i, px, py) => { const x = S.F.ix(px), y = S.F.iy(py), l = D[D.length - 1]; if (Math.hypot(S.F.X(x) - S.F.X(l[0]), S.F.Y(y) - S.F.Y(l[1])) > 4) D.push([x, y]); S.draw(); }, end: () => { done = D.length > 5; all(); }}},
+  key: {p: (i, dx, dy) => { const z = cur(), s = z.a ? [1, 2] : [.1, .1]; P = [clamp(P[0] + dx * s[0], ...S.F.x), clamp(P[1] + dy * s[1], ...S.F.y)].map(v => +v.toFixed(3)); all(); }}, click: {any: (px, py) => { if (mode === 'see') put_(px, py); }},
+  draw(w, h, me) {
+    const z = cur(), l = z.a ? 40 : 22, r = w - 22, t = 24, b = h - (z.w ? 26 : 16); let xw, yw; if (z.w) [xw, yw] = z.w; else { const u = (b - t) / (2 * z.q), k = (r - l) / u / 2; yw = [-z.q, z.q]; xw = [-k, k]; if (k < 3.4) { xw = [-3.4, 3.4]; const m = (b - t) / ((r - l) / 6.8) / 2; yw = [-m, m]; } }
+    const F = me.F = plane({l, r, t, b, x: xw, y: yw}), hide = mode === 'match' && !pick_; let s = ''; const AX = F.axes({sx: z.a ? 5 : 1, sy: z.a ? 10 : 1, grid: false, xl: z.a ? `${MI('t')} (min)` : undefined, yl: z.a ? `${MI('T')} (°C)` : undefined});
+    const ux = F.X(1) - F.X(0), uy = F.Y(0) - F.Y(1), gx = z.a ? 2.5 : .5 * Math.max(1, Math.ceil(28 / (ux * .5) - .35)), gy = z.a ? 5 : .5 * Math.max(1, Math.ceil(28 / (uy * .5) - .35)), L = Math.min(gx * ux, gy * uy) * .36;
+    ticks(...xw, gx).forEach(x => ticks(...yw, gy).forEach(y => { const m = z.f(x, y); let dx, dy; if (!Number.isFinite(m)) { if (Number.isNaN(m)) return; dx = 0; dy = 1; } else { const k = Math.hypot(ux, m * uy); dx = ux / k; dy = m * uy / k; } const X = F.X(x), Y = F.Y(y), near = mode === 'see' && Math.hypot(X - F.X(P[0]), Y - F.Y(P[1])) < 4; if (X < l + 3 || X > r - 2 || Y < t + 3 || Y > b - 2 || near) return; s += LN(X - L * dx, Y + L * dy, X + L * dx, Y - L * dy, {stroke: Math.abs(m) < 1e-9 && iso && mode === 'see' ? 'var(--hot)' : 'var(--ac)', 'stroke-width': Math.abs(m) < 1e-9 && iso && mode === 'see' ? 4 : 2.2, 'stroke-linecap': 'round', opacity: .8}); }));
+    s += AX; if (iso && mode === 'see') s += F.clip(zero(F, z));
+    K.forEach(p => s += F.clip(PT(pl(whole(F, p, z.f).map(([x, y]) => [F.X(x), F.Y(y)])), {stroke: '#5b6676', 'stroke-width': 2.4})) + dot(F.X(p[0]), F.Y(p[1]), '#5b6676', 4.5));
+    if (mode === 'match') return s;
+    if (mode === 'draw') {
+      if (D.length > 1) s += F.clip(PT(pl(D.map(([x, y]) => [F.X(x), F.Y(y)])), {stroke: '#1b2431', 'stroke-width': 3.6, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', opacity: .8})); if (done) s += F.clip(PT(pl(whole(F, P, z.f).map(([x, y]) => [F.X(x), F.Y(y)])), {stroke: 'var(--hot)', 'stroke-width': 4}));
+      return s + CR(F.X(P[0]), F.Y(P[1]), 9, {fill: 'var(--hot)', stroke: '#fff', 'stroke-width': 2.5}) + RC(l - 10, t - 6, r - l + 20, b - t + 12, {fill: 'transparent', 'data-d': 'd:0', style: 'cursor:crosshair'});
+    }
+    if (sol) { const W = whole(F, P, z.f); s += F.clip(PT(pl(W.map(([x, y]) => [F.X(x), F.Y(y)])), {stroke: 'var(--hot)', 'stroke-width': 4, 'stroke-linejoin': 'round'})); }
+    const m = z.f(...P); if (Number.isFinite(m)) { const k = Math.hypot(ux, m * uy), X = F.X(P[0]), Y = F.Y(P[1]), q_ = 46; s += arrow(X, Y, X + q_ * ux / k, Y - q_ * m * uy / k, {c: '#1b2431', w: 3.4, h: 12}); }
+    return s + knob(F.X(P[0]), F.Y(P[1]), 'p:0', 'start of the solution curve', {v: P.map(v => num(v, 1)).join(', ')});
+  }});
+/* places with gradient 0, found by changes of sign between neighbouring places */
+function zero(F, z) { let s = ''; const n = 90, m = 70, A = (i, j) => z.f(F.x[0] + (F.x[1] - F.x[0]) * (i + .37) / n, F.y[0] + (F.y[1] - F.y[0]) * (j + .41) / m); for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const a = A(i, j), b = A(i + 1, j), c = A(i, j + 1); const big = Math.max(Math.abs(a), Math.abs(b), Math.abs(c)); if ((a * b < 0 || a * c < 0) && big < (z.a ? .7 : .8)) s += CR(F.l + (F.r - F.l) * (i + .87) / n, F.b - (F.b - F.t) * (j + .91) / m, 2.6, {fill: 'var(--hot)', opacity: .55}); } return s; }
+function put_(px, py) { const F = S.F, z = cur(); P = [snap(clamp(F.ix(px), F.x[0] * .98, F.x[1] * .98), z.a ? .5 : .1), snap(clamp(F.iy(py), F.y[0] * .98, F.y[1] * .98), z.a ? 1 : .1)]; if (eq === 'o' && Math.abs(P[1]) < .05) P[1] = .1; all(); }
+function all() {
+  const z = cur(), m = z.f(...P); S.draw(); k1.set(`(${num(P[0], 1)}, ${num(P[1], 1)})`); k2.set(Number.isFinite(m) ? num(m, 2) : 'not defined');
+  q('#hi').innerHTML = mode === 'see' ? 'Tap a place or drag the white point.' : mode === 'draw' ? 'Draw the solution curve through the orange point with your finger or the mouse, in one stroke.' : 'Which differential equation belongs to this slope field?';
+  if (mode === 'see') return msg('#m', z.i + (iso ? ' ' + z.z : ''));
+  if (mode === 'match') return msg('#m', !pick_ ? 'Where is the gradient 0? Where is it positive, where negative? Are the lines in a row or in a column parallel?' : pick_ === eq ? '<b>Right.</b> ' + z.i : `<b>Not this one.</b> ${EQ[pick_].n}: ${EQ[pick_].z.replace('The gradient is', 'its gradient is')} Is this true in the picture?`, !pick_ ? '' : pick_ === eq ? 'ok' : 'no');
+  if (!done) return msg('#m', D.length ? 'The sketch is very short. Draw a longer curve.' : 'Start at the orange point. Follow the short lines to the right, then to the left, or draw the whole curve from left to right.');
+  const F = S.F, W = whole(F, P, z.f), d = D.filter(p => p[1] > F.y[0] && p[1] < F.y[1]).map(([x, y]) => Math.min(...W.map(w => Math.hypot(F.X(w[0]) - F.X(x), F.Y(w[1]) - F.Y(y))))), e = d.length ? sum(d) / d.length : 99, len = Math.max(...D.map(p => p[0])) - Math.min(...D.map(p => p[0]));
+  msg('#m', len < .25 * (F.x[1] - F.x[0]) && W.length > 140 ? 'The orange curve is the solution. Your sketch covers only a small part: draw the curve to both ends of the picture.' : e < 9 ? '<b>Very good.</b> Your sketch follows the field closely.' : e < 20 ? '<b>Good.</b> Compare the places where your sketch leaves the orange curve. What do the short lines show there?' : '<b>Compare</b> your sketch with the orange solution. A solution curve is tangent to the short lines everywhere.', e < 20 ? 'ok' : 'hi');
+}
+{ const k = hash(), K_ = {logistic: 'l', tea: 'c', circle: 'o'}; if (K_[k]) { eq = K_[k]; es.set(eq, false); P = [...EQ[eq].P]; } if (k === 'sketch') ms.set('draw'); else if (k === 'match') ms.set('match'); else setup(); }
+</script>
+</body>
+</html>

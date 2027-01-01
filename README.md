@@ -30,6 +30,22 @@ Interactive applets for calculus, vectors, graph theory, statistics and probabil
 | Derivatives (SL 5.1, SL 5.2) | [The graph of the gradient](https://eipi1null-blip.github.io/mai-lab/gradient-graph) | Move a point along a curve and collect its gradient at every place. Or sketch the graph of the derivative yourself and check it. |
 | Derivatives (SL 5.4) | [Night drive](https://eipi1null-blip.github.io/mai-lab/night-drive) | Drive a car along a curve. Its light shines along the tangent. Find the places where it lights up the sign. |
 | Derivatives (SL 5.4) | [The solar cooker](https://eipi1null-blip.github.io/mai-lab/solar-dish) | Send sunlight into a curved mirror. Use the tangent and the normal to see where it goes, and hang the pot at the best place. |
+| Rules for derivatives (AHL 5.9) | [Which base?](https://eipi1null-blip.github.io/mai-lab/which-base) | Change the base of an exponential curve. Compare the height and the gradient at every point, and meet the number e. |
+| Rules for derivatives (AHL 5.9) | [Filling a glass](https://eipi1null-blip.github.io/mai-lab/filling-glass) | Fill glasses of different shapes with a constant flow. Watch the level, its graph and its rate of change. Then match glasses and graphs. |
+| Rules for derivatives (AHL 5.10) | [Which way does it bend?](https://eipi1null-blip.github.io/mai-lab/bend) | Move a tangent along a curve. See where the curve is concave up or concave down, and what happens at a point of inflexion. |
+| Integrals (SL 5.5, AHL 5.12) | [The area so far](https://eipi1null-blip.github.io/mai-lab/area-so-far) | Move the right end of an area. A second graph shows the area so far, and its gradient is the height of the curve. |
+| Integrals (SL 5.8) | [Trapezia under a curve](https://eipi1null-blip.github.io/mai-lab/trapezia) | Cover the area under a curve with trapezia of equal width. Change their number, watch the error and find a pattern. |
+| Using calculus (SL 5.7) | [The best can](https://eipi1null-blip.github.io/mai-lab/best-can) | Make a drink can wider or narrower while its volume stays the same. Find the shape with the smallest surface area. |
+| Using calculus (SL 5.7) | [Run or swim?](https://eipi1null-blip.github.io/mai-lab/run-or-swim) | Choose the place where a lifeguard enters the water. Start a race of three routes and find the fastest one. |
+| Using calculus (AHL 5.12) | [Turn it](https://eipi1null-blip.github.io/mai-lab/turn-it) | Turn a region about the x-axis or the y-axis, cut the solid into thin discs and compare their volume with the exact volume. |
+| Using calculus (AHL 5.13) | [Three graphs, one journey](https://eipi1null-blip.github.io/mai-lab/motion) | Watch an object move on a track while its position, velocity and acceleration are drawn. Or draw your own velocity graph. |
+| Using calculus (AHL 5.13, AHL 3.12) | [Arrows on a path](https://eipi1null-blip.github.io/mai-lab/path-arrows) | Follow a drop of water, a horse on a carousel or a point on a tyre. See the velocity and the acceleration as arrows. |
+| Differential equations (AHL 5.15) | [Follow the arrows](https://eipi1null-blip.github.io/mai-lab/slope-field) | Put a leaf into a slope field and watch its path. Sketch a solution curve yourself, or match fields and equations. |
+| Differential equations (AHL 5.16) | [Walk with a compass](https://eipi1null-blip.github.io/mai-lab/compass) | Walk through a slope field in straight steps. Change the step length and see how the error of Euler’s method changes. |
+| Differential equations (AHL 5.16, AHL 5.17) | [Hare and lynx](https://eipi1null-blip.github.io/mai-lab/hare-and-lynx) | Follow two populations of animals, one of which eats the other, as graphs over time and as a path in the phase plane. |
+| Differential equations (AHL 5.17) | [Six portraits](https://eipi1null-blip.github.io/mai-lab/phase-plane) | Change the matrix of a coupled system and collect all six phase portraits. Then predict the portrait from the eigenvalues. |
+| Differential equations (AHL 5.18) | [Calm the tower](https://eipi1null-blip.github.io/mai-lab/damper) | Change the damping of a swinging tower. Watch its movement as a graph over time and as a path in the phase plane. |
+| Differential equations (AHL 5.16) | [An epidemic in a school](https://eipi1null-blip.github.io/mai-lab/epidemic) | Simulate an illness in a school with Euler’s method for a system. Change the contacts and the step length and compare the results. |
 
 ## How they are made
 
