@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The solar cooker · MAI Lab</title>
+<meta name="description" content="Send sunlight into a curved mirror. Use the tangent and the normal to see where it goes, and hang the pot at the best place.">
+<meta name="theme-color" content="#1f7470">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%2040%2040%22%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%3E%3Crect%20width%3D%2240%22%20height%3D%2240%22%20rx%3D%2211%22%20fill%3D%22%231f7470%22/%3E%3Cpath%20d%3D%22M6%2029C13%2029%2014%2011%2020%2011S27%2029%2034%2029%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22/%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%2211%22%20r%3D%223.6%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M6%2033H34%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.6%22%20opacity%3D%22.55%22/%3E%3C/svg%3E">
+<style>
+:root{--ink:#1b2431;--mut:#586375;--line:#dbe1e9;--bg:#f3f5f8;--hot:#d2501a;--hotl:#fdebe1;--hotd:#96380e;--ok:#1b7750;--okl:#e2f3ea;--bad:#b3261e;--badl:#fbe7e5;--grid:#e7ebf1;--r:16px;
+--m:Cambria,"STIX Two Text","Times New Roman",Georgia,serif}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;color-scheme:light}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,"Noto Sans",sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+.m{font-family:var(--m);font-style:italic;font-size:1.07em}
+b.m,.vb{font-family:var(--m);font-style:italic;font-weight:700;font-size:1.07em}
+.bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;background:#fff;border-bottom:1px solid var(--line);padding:9px 18px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:750;font-size:17px;letter-spacing:-.01em;color:var(--ink);text-decoration:none;border-radius:10px;white-space:nowrap}
+.sec{font-size:13px;font-weight:650;color:var(--acd);background:var(--acl);border-radius:99px;padding:4px 11px;white-space:nowrap}
+.sp{flex:1}
+main{max-width:1280px;margin:0 auto;padding:16px 18px 30px}
+.head{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px;margin:0 2px 12px}
+.head h1{font-size:27px;line-height:1.2;letter-spacing:-.022em;margin:0;font-weight:750}
+.head p{margin:0;color:var(--mut);font-size:17px;flex:1 1 300px}
+.lay{display:grid;grid-template-columns:minmax(0,1fr) 348px;gap:16px;align-items:start}
+.side,.mainc{display:grid;gap:16px;min-width:0}
+.try ol{columns:2;column-gap:28px}
+.try li{break-inside:avoid}
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:16px;min-width:0}
+.card>h2{font-size:15px;margin:0 0 10px;font-weight:700;letter-spacing:-.005em}
+.stage{padding:10px;overflow:hidden}
+.stage svg,.plot svg{display:block;width:100%;border-radius:10px;overflow:hidden;user-select:none;-webkit-user-select:none}
+.stage svg text,.plot svg text{font-family:Inter,"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Arial,sans-serif}
+svg .mt{font-family:var(--m)!important;font-style:italic}
+svg .mt tspan.up{font-style:normal}
+button,label,input,summary,[data-k]{touch-action:manipulation}
+button{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+[data-d],[data-d] *{touch-action:none}
+[data-d]{cursor:grab}
+[data-d]:active{cursor:grabbing}
+[data-k]{cursor:pointer}
+svg [tabindex]:focus{outline:none}
+svg [tabindex]:focus-visible .ring,svg .ring.on{opacity:1}
+svg .ring{opacity:0;fill:none;stroke:var(--ink);stroke-width:2;stroke-dasharray:4 3;pointer-events:none}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;padding:9px 6px 2px;font-size:14px;color:var(--mut)}
+.legend>span{display:inline-flex;align-items:center;gap:7px}
+.legend i{width:14px;height:14px;border-radius:4px;flex:none;display:inline-block}
+.legend i.o{border-radius:50%}
+.legend i.l{height:4px;border-radius:2px;width:20px}
+.hint{font-size:14px;color:var(--mut);padding:7px 6px 1px}
+.ctl{margin:0 0 13px}
+.ctl:last-child{margin-bottom:0}
+.cl{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:15px}
+.cl label{color:var(--ink)}
+.cl output{font-weight:700;color:var(--acd);font-variant-numeric:tabular-nums;white-space:nowrap}
+.cr{display:grid;grid-template-columns:32px 1fr 32px;gap:8px;align-items:center;margin-top:2px}
+.stp{width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:19px;line-height:1;cursor:pointer;display:grid;place-items:center;padding:0 0 2px;color:var(--acd)}
+.stp:hover{background:var(--acl);border-color:var(--ac)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:32px;background:none;margin:0;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--ac) var(--f,50%),#d8dee7 var(--f,50%))}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:#d8dee7}
+input[type=range]::-moz-range-progress{height:6px;border-radius:3px;background:var(--ac)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid var(--ac);margin-top:-8px;box-shadow:0 1px 3px #0003}
+input[type=range]::-moz-range-thumb{width:17px;height:17px;border-radius:50%;background:#fff;border:3px solid var(--ac);box-shadow:0 1px 3px #0003}
+input[type=range]:disabled{opacity:.4;cursor:default}
+.segw{margin:0 0 14px}
+.segw:last-child{margin-bottom:0}
+.seg{display:flex;flex-wrap:wrap;gap:4px;background:#eef1f5;border-radius:12px;padding:4px}
+.seg button{flex:1 1 auto;border:0;background:none;border-radius:9px;padding:7px 11px;font-size:14.5px;font-weight:600;color:var(--mut);cursor:pointer;line-height:1.25}
+.seg button:hover{color:var(--ink)}
+.seg button[aria-checked=true]{background:#fff;color:var(--acd);box-shadow:0 1px 3px #0002}
+.sl{font-size:14px;color:var(--mut);margin:0 0 5px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 13px}
+.btns:last-child{margin-bottom:0}
+.btn{border:1px solid var(--ac);background:var(--ac);color:#fff;border-radius:11px;padding:9px 15px;font-size:15px;font-weight:650;cursor:pointer;line-height:1.25;flex:1 1 auto}
+.btn:hover{background:var(--acd);border-color:var(--acd)}
+.btn.g{background:#fff;color:var(--acd);border-color:var(--line)}
+.btn.g:hover{background:var(--acl);border-color:var(--ac)}
+.btn.sm{padding:6px 12px;font-size:14px;flex:none}
+.btn:disabled{opacity:.42;cursor:default;pointer-events:none}
+:is(button,a,input,select,textarea,summary):focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:7px 0;font-size:15px;cursor:pointer;border-top:1px solid #eef1f5}
+.sw:first-child{border-top:0;padding-top:0}
+.sw:last-child{padding-bottom:0}
+.sw input{position:absolute;opacity:0;width:0;height:0}
+.sw i{width:44px;height:26px;border-radius:13px;background:#c9d1dc;position:relative;flex:none;transition:background .15s}
+.sw i:after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .15s;box-shadow:0 1px 2px #0003}
+.sw input:checked+i{background:var(--ac)}
+.sw input:checked+i:after{left:21px}
+.sw input:focus-visible+i{outline:3px solid var(--ac);outline-offset:2px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:10px}
+.kpi{background:#f7f9fb;border:1px solid #e8ecf1;border-radius:12px;padding:9px 12px;min-width:0}
+.kpi small{display:block;font-size:13px;line-height:1.3;color:var(--mut)}
+.kpi>b{display:block;font-size:23px;line-height:1.25;letter-spacing:-.02em;font-variant-numeric:tabular-nums;font-weight:720;overflow-wrap:anywhere}
+.kpi>b .m{font-size:1em}
+.kpi.big{grid-column:1/-1}
+.kpi.big>b{font-size:34px}
+.kpi.a{background:var(--acl);border-color:transparent}.kpi.a>b{color:var(--acd)}
+.kpi.h{background:var(--hotl);border-color:transparent}.kpi.h>b{color:var(--hotd)}
+.msg{border-radius:12px;padding:10px 13px;font-size:15px;line-height:1.45;background:#f1f4f8;border-left:4px solid #b9c3d1}
+.msg.ok{background:var(--okl);border-color:var(--ok)}
+.msg.no{background:var(--badl);border-color:var(--bad)}
+.msg.hi{background:var(--hotl);border-color:var(--hot)}
+.try ol{margin:0 0 -11px;padding:0;list-style:none;counter-reset:t}
+.try li{counter-increment:t;position:relative;padding:0 0 11px 35px;font-size:15.5px;line-height:1.45}
+.try li:before{content:counter(t);position:absolute;left:0;top:0;width:24px;height:24px;border-radius:50%;background:var(--acl);color:var(--acd);font-weight:750;font-size:13px;display:grid;place-items:center}
+table.tb{border-collapse:collapse;width:100%;font-size:14.5px;font-variant-numeric:tabular-nums}
+.tb th,.tb td{border:1px solid var(--line);padding:5px 8px;text-align:center}
+.tb th{background:var(--acl);color:var(--acd);font-weight:650}
+.tb td.l,.tb th.l{text-align:left}
+.tb tr.on td{background:var(--hotl);font-weight:650}
+.tb tr.off td{color:#8a94a3}
+.scroll{overflow:auto;max-height:290px}
+.cv{display:inline-grid;font-family:var(--m);border-left:2px solid;border-right:2px solid;border-radius:9px/14px;padding:1px 8px;text-align:center;line-height:1.28;vertical-align:middle;font-size:16.5px;font-style:normal}
+.eq{font-family:var(--m);font-size:18px}
+input[type=number],input[type=text],select,textarea{border:1px solid var(--line);border-radius:9px;padding:7px 9px;background:#fff;width:100%}
+input[type=number]{font-variant-numeric:tabular-nums;text-align:center;padding:6px 4px}
+dialog{border:0;border-radius:20px;padding:24px 26px;max-width:560px;width:calc(100% - 28px);box-shadow:0 20px 60px #0004;color:var(--ink)}
+dialog::backdrop{background:#101828a0}
+dialog h2{margin:0 0 10px;font-size:22px;letter-spacing:-.015em}
+dialog p,dialog li{font-size:16px;line-height:1.55}
+dialog ul{padding-left:20px;margin:8px 0 18px}
+dialog li{margin-bottom:6px}
+footer{max-width:1280px;margin:0 auto;padding:0 20px 26px;color:var(--mut);font-size:13.5px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:940px){.lay{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.mainc,.side{display:contents}.lay .card,.lay .msg{order:var(--o,5);grid-column:1/-1}main{padding:12px 10px 24px}.head h1{font-size:23px}.head p{font-size:16px}.bar{padding:8px 12px}.card{padding:14px}.stage{padding:7px}}
+@media (min-width:640px) and (max-width:940px){.lay .side .card:not(.wide){grid-column:auto}}
+@media (max-width:640px){.try ol{columns:1}.bar{gap:9px}.sec{font-size:12px;padding:4px 9px;min-width:0;overflow:hidden;text-overflow:ellipsis}.tb th,.tb td{padding:5px 3px;font-size:13.5px}.kpi.big>b{font-size:30px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media print{.bar button,.side .btns{display:none}}
+
+
+</style>
+</head>
+<body style="--ac:#1f7470;--acd:#124d4a;--acl:#e5f3f1;--hot:#d2501a;--hotl:#fdebe1;--hotd:#96380e">
+<header class="bar"><a class="brand" href="./" title="All applets"><svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#1f7470"/><path d="M6 29C13 29 14 11 20 11S27 29 34 29" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle cx="20" cy="11" r="3.6" fill="#fff"/><path d="M6 33H34" stroke="#fff" stroke-width="1.6" opacity=".55"/></svg><span>MAI Lab</span></a><span class="sec">SL 5.4</span><span class="sp"></span><button type="button" class="btn g sm" id="howb">How it works</button></header>
+<main>
+<div class="head"><h1>The solar cooker</h1><p>Does all the sunlight meet at one place?</p></div>
+<div class="lay">
+<div class="mainc">
+<section class="card stage" id="g" style="--o:1"><div class="legend"><span><i class="l" style="background:#e0a100"></i>sunlight</span><span><i class="l" style="background:var(--ac)"></i>tangent</span><span><i class="l" style="background:#5b3f9e"></i>normal</span></div><div class="hint">Drag the sun to the left or right. Drag the pot up or down.</div></section>
+<section class="card try wide" style="--o:9"><h2>Try this</h2><ol><li>Move the sun. Where does the reflected light cross the <span class="m">y</span>-axis?</li><li>Switch on the tangent and the normal. Compare the two angles at the mirror.</li><li>Switch on “Many rays”. Hang the pot where it gets all the light.</li><li>Change the mirror to a round bowl. Is there still one place where all the light meets?</li></ol></section>
+</div>
+<div class="side">
+<section class="card" style="--o:2"><div class="kpis" id="k"></div></section>
+<section class="card" id="c" style="--o:3"></section>
+<div class="msg wide" id="m" style="--o:4" aria-live="polite"></div>
+<section class="card" id="p" style="--o:5"></section>
+</div>
+</div>
+</main>
+<footer>MAI Lab · Derivatives · SL 5.4 · Works without an account. Nothing you do here is sent or stored.</footer>
+<dialog id="how" aria-labelledby="howt"><h2 id="howt">How it works</h2><ul><li>Light arrives from above. The mirror sends it back at the same angle on the other side of the normal.</li><li>The picture shows a cut through the middle of the mirror. One unit is 40 cm.</li><li>“Light on the pot” tells you which part of 61 rays reaches the pot.</li><li>Turn the sun to see why a solar cooker must follow the sun during the day.</li></ul><div class="btns" style="margin:0"><button type="button" class="btn" id="howx">Start</button></div></dialog>
+<script>
+'use strict';
+/* MAI Lab: small shared library (numbers, probability, drawing, controls). No external files, nothing is sent or stored. */
+const NS = 'http://www.w3.org/2000/svg';
+const q = (s, r = document) => r.querySelector(s), qa = (s, r = document) => [...r.querySelectorAll(s)];
+const clamp = (x, a, b) => x < a ? a : x > b ? b : x;
+const sum = a => a.reduce((s, x) => s + x, 0);
+const range = (n, f = i => i) => Array.from({length: n}, (_, i) => f(i));
+const hash = () => decodeURIComponent(location.hash.slice(1));
+
+/* ---------- numbers as in IB papers: true minus sign, thin space in groups of three from five digits */
+function num(x, d = 2, keep = false) {
+  if (!Number.isFinite(x)) return '–';
+  let s = Math.abs(x).toFixed(d); if (!keep && d) s = s.replace(/\.?0+$/, '');
+  let [a, b] = s.split('.'); if (a.length > 4) a = a.replace(/\B(?=(\d{3})+$)/g, '\u2009');
+  return (x < 0 && +s !== 0 ? '−' : '') + (b ? a + '.' + b : a);
+}
+function sf(x, n = 3) {
+  if (!Number.isFinite(x)) return '–'; if (x === 0) return '0';
+  const r = +x.toPrecision(n); return num(r, Math.max(0, n - 1 - Math.floor(Math.log10(Math.abs(r)) + 1e-12)), true);
+}
+const pc = (x, d = 1) => num(100 * x, d) + '%';
+
+/* ---------- random numbers: ?seed=1 gives a repeatable run */
+let rnd = Math.random;
+function seed(a) { rnd = () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+{ const s = new URLSearchParams(location.search).get('seed'); if (s) seed(+s); }
+const ri = (a, b) => a + Math.floor(rnd() * (b - a + 1));                       /* integer from a to b */
+const rnorm = () => { let u = 0; while (!u) u = rnd(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * rnd()); };
+const rexp = m => -m * Math.log(1 - rnd());
+const pick = p => { let u = rnd(), i = 0; while (i < p.length - 1 && (u -= p[i]) >= 0) i++; return i; };       /* index with the probabilities p */
+const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = ri(0, i); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+/* ---------- probability */
+const normPdf = (x, m = 0, s = 1) => Math.exp(-(((x - m) / s) ** 2) / 2) / (s * 2.5066282746310002);
+function normCdf(x, m = 0, s = 1) {
+  const z = (x - m) / s, a = Math.abs(z); let c = 0;
+  if (a <= 37) {
+    const e = Math.exp(-a * a / 2); let b;
+    if (a < 7.07106781186547) {
+      b = 3.52624965998911e-2 * a + .700383064443688; for (const k of [6.37396220353165, 33.912866078383, 112.079291497871, 221.213596169931, 220.206867912376]) b = b * a + k; c = e * b;
+      b = 8.83883476483184e-2 * a + 1.75566716318264; for (const k of [16.064177579207, 86.7807322029461, 296.564248779674, 637.333633378831, 793.826512519948, 440.413735824752]) b = b * a + k; c /= b;
+    } else { b = a + .65; for (const k of [4, 3, 2, 1]) b = a + k / b; c = e / b / 2.506628274631; }
+  }
+  return z > 0 ? 1 - c : c;
+}
+function bisect(f, a, b, n = 80) { let s = f(a) < 0; for (let i = 0; i < n; i++) { const c = (a + b) / 2; if (f(c) < 0 === s) a = c; else b = c; } return (a + b) / 2; }
+const normInv = (p, m = 0, s = 1) => m + s * bisect(z => normCdf(z) - p, -12, 12);
+const LF = [0]; function lfact(n) { while (LF.length <= n) LF.push(LF[LF.length - 1] + Math.log(LF.length)); return LF[n]; }
+const nCr = (n, k) => k < 0 || k > n ? 0 : Math.round(Math.exp(lfact(n) - lfact(k) - lfact(n - k)));
+const binomP = (n, p, k) => k < 0 || k > n ? 0 : p <= 0 ? +(k === 0) : p >= 1 ? +(k === n) : Math.exp(lfact(n) - lfact(k) - lfact(n - k) + k * Math.log(p) + (n - k) * Math.log(1 - p));
+const poisP = (m, k) => k < 0 ? 0 : m <= 0 ? +(k === 0) : Math.exp(-m + k * Math.log(m) - lfact(k));
+function lgam(x) { const g = [76.18009172947146, -86.50532032941677, 24.01409824083091, -1.231739572450155, .1208650973866179e-2, -.5395239384953e-5]; let t = x + 5.5, s = 1.000000000190015; t -= (x + .5) * Math.log(t); g.forEach((c, i) => s += c / (x + i + 1)); return -t + Math.log(2.5066282746310005 * s / x); }
+function ibeta(x, a, b) {
+  if (x <= 0) return 0; if (x >= 1) return 1; if (x > (a + 1) / (a + b + 2)) return 1 - ibeta(1 - x, b, a);
+  let c = 1, d = 1 - (a + b) * x / (a + 1); d = 1 / (Math.abs(d) < 1e-300 ? 1e-300 : d); let h = d;
+  for (let m = 1; m < 500; m++) {
+    let k = m * (b - m) * x / ((a + 2 * m - 1) * (a + 2 * m)); d = 1 / (1 + k * d); c = 1 + k / c; h *= d * c;
+    k = -(a + m) * (a + b + m) * x / ((a + 2 * m) * (a + 2 * m + 1)); d = 1 / (1 + k * d); c = 1 + k / c; const e = d * c; h *= e; if (Math.abs(e - 1) < 1e-14) break;
+  }
+  return Math.exp(lgam(a + b) - lgam(a) - lgam(b) + a * Math.log(x) + b * Math.log(1 - x)) * h / a;
+}
+const tCdf = (t, v) => { const p = ibeta(v / (v + t * t), v / 2, .5) / 2; return t > 0 ? 1 - p : p; };
+const tInv = (p, v) => bisect(t => tCdf(t, v) - p, -1000, 1000, 90);
+
+/* ---------- statistics (quartiles as on the TI-Nspire: medians of the two halves) */
+const mean = a => sum(a) / a.length;
+const sd = a => { const m = mean(a); return Math.sqrt(sum(a.map(x => (x - m) ** 2)) / a.length); };
+const med = a => { const s = [...a].sort((x, y) => x - y), n = s.length; return n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2; };
+const five = a => { const s = [...a].sort((x, y) => x - y), n = s.length, h = Math.floor(n / 2); return n < 2 ? [s[0], s[0], s[0], s[0], s[0]] : [s[0], med(s.slice(0, h)), med(s), med(s.slice(n - h)), s[n - 1]]; };
+function lin(x, y) { const a = mean(x), b = mean(y); let p = 0, u = 0, v = 0; x.forEach((t, i) => { p += (t - a) * (y[i] - b); u += (t - a) ** 2; v += (y[i] - b) ** 2; }); return {r: u && v ? p / Math.sqrt(u * v) : NaN, m: p / u, c: b - p / u * a}; }
+const ranks = a => a.map(x => 1 + a.filter(y => y < x).length + (a.filter(y => y === x).length - 1) / 2);
+const spear = (x, y) => lin(ranks(x), ranks(y)).r;
+
+/* ---------- drawing: every helper returns SVG text */
+const f1 = x => Math.round(x * 100) / 100;
+const at = o => Object.entries(o).map(([k, v]) => v === undefined || v === null || v === false ? '' : ` ${k}="${v}"`).join('');
+const LN = (x1, y1, x2, y2, o = {}) => `<line x1="${f1(x1)}" y1="${f1(y1)}" x2="${f1(x2)}" y2="${f1(y2)}"${at({stroke: '#1b2431', 'stroke-width': 1.5, ...o})}/>`;
+const RC = (x, y, w, h, o = {}) => `<rect x="${f1(x)}" y="${f1(y)}" width="${f1(Math.max(0, w))}" height="${f1(Math.max(0, h))}"${at(o)}/>`;
+const CR = (x, y, r, o = {}) => `<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(r)}"${at(o)}/>`;
+const PT = (d, o = {}) => `<path d="${d}"${at({fill: 'none', ...o})}/>`;
+const G = (s, o = {}) => `<g${at(o)}>${s}</g>`;
+const pl = (p, close) => 'M' + p.map(([x, y]) => f1(x) + ',' + f1(y)).join('L') + (close ? 'Z' : '');
+/* text; o: a = anchor, z = size, b = bold, c = colour, m = italic mathematics, halo = white border */
+const TX = (x, y, s, {a = 'middle', z = 13, b, c = '#586375', m, halo, ...o} = {}) => `<text x="${f1(x)}" y="${f1(y)}"${at({'text-anchor': a, 'font-size': z, 'font-weight': b ? (b === true || b === 1 ? 700 : b) : undefined, fill: c, class: m ? 'mt' : undefined, ...(halo ? {stroke: halo === true ? '#fff' : halo, 'stroke-width': 4, 'stroke-linejoin': 'round', style: 'paint-order:stroke'} : {}), ...o})}>${s}</text>`;
+function arrow(x1, y1, x2, y2, {c = '#1b2431', w = 3, h = 12, o = {}} = {}) {
+  const L = Math.hypot(x2 - x1, y2 - y1); if (L < .5) return CR(x1, y1, w, {fill: c}); const k = Math.min(h, L * .6), u = (x2 - x1) / L, v = (y2 - y1) / L, bx = x2 - k * u, by = y2 - k * v;
+  return LN(x1, y1, bx + u, by + v, {stroke: c, 'stroke-width': w, 'stroke-linecap': 'round', ...o}) + PT(pl([[x2, y2], [bx - k * .42 * v, by + k * .42 * u], [bx + k * .42 * v, by - k * .42 * u]], 1), {fill: c, ...o});
+}
+const step = (span, n) => { const s = span / n, p = 10 ** Math.floor(Math.log10(s)), k = s / p; return (k < 1.5 ? 1 : k < 3.5 ? 2 : k < 7.5 ? 5 : 10) * p; };
+const ticks = (a, b, s) => { const o = []; for (let i = Math.ceil(a / s - 1e-9); i * s <= b + s * 1e-9; i++) o.push(+(i * s).toPrecision(12)); return o; };
+const dec = s => Math.max(0, -Math.floor(Math.log10(s) + 1e-9));
+/* a rectangle with scales; l r t b in pixels, x and y = [min, max] */
+function frame({l, r, t, b, x, y}) {
+  const X = v => l + (v - x[0]) / (x[1] - x[0]) * (r - l), Y = v => b - (v - y[0]) / (y[1] - y[0]) * (b - t);
+  return {X, Y, l, r, t, b, x, y, ix: p => x[0] + (p - l) / (r - l) * (x[1] - x[0]), iy: p => y[0] + (b - p) / (b - t) * (y[1] - y[0]),
+    xax({s, label = '', fmt, grid, at: A, base = b, z = 13} = {}) {
+      s = s || step(x[1] - x[0], (r - l) / 75); const v = A || ticks(x[0], x[1], s), f = fmt || (w => num(w, dec(s)));
+      return v.map(w => (grid ? LN(X(w), t, X(w), b, {stroke: 'var(--grid)', 'stroke-width': 1}) : '') + LN(X(w), base, X(w), base + 5, {stroke: '#8b95a5', 'stroke-width': 1}) + TX(X(w), base + 19, f(w), {z})).join('') + LN(l, base, r, base, {stroke: '#8b95a5', 'stroke-width': 1.3}) + (label ? TX((l + r) / 2, base + 37, label, {z: 13.5, c: '#1b2431'}) : '');
+    },
+    yax({s, label = '', fmt, grid = true, z = 13, n} = {}) {
+      s = s || step(y[1] - y[0], n || (b - t) / 48); const f = fmt || (w => num(w, dec(s)));
+      return ticks(y[0], y[1], s).map(w => (grid ? LN(l, Y(w), r, Y(w), {stroke: 'var(--grid)', 'stroke-width': 1}) : '') + TX(l - 8, Y(w) + 4.5, f(w), {a: 'end', z})).join('') + (label ? TX(14, (t + b) / 2, label, {z: 13.5, c: '#1b2431', transform: `rotate(-90 14 ${f1((t + b) / 2)})`}) : '');
+    }};
+}
+/* smooth line through points */
+const spline = p => 'M' + p[0].map(f1) + range(p.length - 1, i => { const a = p[Math.max(0, i - 1)], b = p[i], c = p[i + 1], d = p[Math.min(p.length - 1, i + 2)]; return `C${f1(b[0] + (c[0] - a[0]) / 6)},${f1(b[1] + (c[1] - a[1]) / 6)} ${f1(c[0] - (d[0] - b[0]) / 6)},${f1(c[1] - (d[1] - b[1]) / 6)} ${f1(c[0])},${f1(c[1])}`; }).join('');
+const curve = (f, a, b, F, n = 160) => range(n + 1, i => { const v = a + (b - a) * i / n; return [F.X(v), F.Y(f(v))]; });
+function box(F, y, h, v, o = {}) {                                                         /* box plot of five numbers */
+  const c = o.c || 'var(--ac)', k = v.map(F.X), s = {stroke: c, 'stroke-width': 2};
+  return LN(k[0], y, k[1], y, s) + LN(k[3], y, k[4], y, s) + LN(k[0], y - h / 3, k[0], y + h / 3, s) + LN(k[4], y - h / 3, k[4], y + h / 3, s) + RC(k[1], y - h / 2, k[3] - k[1], h, {fill: 'var(--acl)', stroke: c, 'stroke-width': 2, rx: 3}) + LN(k[2], y - h / 2, k[2], y + h / 2, {...s, 'stroke-width': 3.4});
+}
+
+/* a drawing that fits its card; draw(w, h) returns SVG text. Handles have data-d="name:index", buttons in the drawing data-k="name:index". */
+class Stage {
+  constructor(host, {height, draw, label = '', drag = {}, click = {}, key = {}}) {
+    this.host = q(host); this.hf = height; this.f = draw; this.dr = drag; this.ck = click; this.ky = key; this.now = null; let tap = null, seen = false;
+    const s = this.svg = document.createElementNS(NS, 'svg'); s.setAttribute('role', 'group'); s.setAttribute('aria-label', label); const t = q('h2', this.host); if (t) t.after(s); else this.host.prepend(s);
+    /* A tap is read from pointerdown and pointerup, not from "click": a picture that is redrawn in between (an animation) would lose the click. */
+    const fire = (d, p) => { if (d) { const [k, i] = d.split(':'); this.ck[k]?.(i, ...p); } else this.ck.any?.(...p); };
+    s.addEventListener('pointerdown', e => { if (e.button || !e.isPrimary || this.now) return; const n = e.target.closest('[data-d]'); seen = true; if (!n) { tap = {id: e.pointerId, x: e.clientX, y: e.clientY, k: e.target.closest('[data-k]')?.dataset.k || ''}; return; } const [k, i] = n.dataset.d.split(':'); this.now = [k, i]; this.pid = e.pointerId; s.setPointerCapture(e.pointerId); e.preventDefault(); n.focus({preventScroll: true}); const p = this.pt(e); this.wait = true; this.dr[k].start?.(i, ...p); this.wait = false; });
+    s.addEventListener('pointermove', e => { if (this.now && e.pointerId === this.pid) this.dr[this.now[0]].move(this.now[1], ...this.pt(e), e); });
+    const up = e => { if (this.now && e.pointerId === this.pid) { const [k, i] = this.now; this.now = null; this.dr[k].end?.(i); } }; s.addEventListener('pointerup', up); s.addEventListener('pointercancel', up);
+    addEventListener('pointerup', e => { const p = tap; if (!p || e.pointerId !== p.id) return; tap = null; const n = document.elementFromPoint(e.clientX, e.clientY); if (!n || !s.contains(n)) return; const k = n.closest('[data-k]')?.dataset.k || ''; if (k === p.k && (k || Math.hypot(e.clientX - p.x, e.clientY - p.y) < 12)) fire(k, this.pt(e)); });
+    addEventListener('pointercancel', e => { if (tap && e.pointerId === tap.id) { tap = null; seen = false; } });
+    s.addEventListener('click', e => { if (seen) { seen = false; return; } fire(e.target.closest('[data-k]')?.dataset.k || '', this.pt(e)); });      /* clicks without a pointer: screen readers */
+    s.addEventListener('touchstart', e => { if (e.target.closest('[data-d]')) e.preventDefault(); }, {passive: false});
+    s.addEventListener('keydown', e => {
+      const n = e.target.closest('[data-d],[data-k]'); if (!n) return; const a = {ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1]}[e.key];
+      if (n.dataset.d && a) { const [k, i] = n.dataset.d.split(':'); if (this.ky[k]) { this.ky[k](i, ...a); e.preventDefault(); } } else if (n.dataset.k && (e.key === 'Enter' || e.key === ' ')) { const [k, i] = n.dataset.k.split(':'); this.ck[k](i); e.preventDefault(); }
+    });
+    new ResizeObserver(() => this.fit()).observe(this.host); this.fit();
+  }
+  pt(e) { const r = this.svg.getBoundingClientRect(); return [(e.clientX - r.left) * this.w / r.width, (e.clientY - r.top) * this.h / r.height]; }
+  fit() { const cs = getComputedStyle(this.host), w = Math.round(this.host.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)); if (w < 50 || w === this.w) return; this.w = w; this.resize(); }
+  resize() { if (!this.w) return; this.h = Math.round(this.hf(this.w)); this.svg.setAttribute('viewBox', `0 0 ${this.w} ${this.h}`); this.svg.style.height = this.h + 'px'; this.draw(); }
+  draw() {
+    if (!this.w) return; if (this.wait) return void requestAnimationFrame(() => this.draw());       /* do not remove a handle while a finger lands on it: the page would scroll */
+    const a = document.activeElement, f = a && this.svg.contains(a) ? a.dataset.d ? `[data-d="${a.dataset.d}"]` : a.dataset.k ? `[data-k="${a.dataset.k}"]` : 0 : 0;
+    this.svg.innerHTML = this.f(this.w, this.h, this); if (f) this.svg.querySelector(f)?.focus({preventScroll: true});
+  }
+}
+/* screen height that is left for the drawing on a computer, a fixed ratio on a phone */
+const tall = (w, lo, hi, ph = 1, off = 215) => w < 620 ? Math.round(w * ph) : clamp(innerHeight - off, lo, hi);
+
+/* ---------- controls */
+let uid = 0;
+const mk = (tag, cls, html = '') => { const e = document.createElement(tag); if (cls) e.className = cls; e.innerHTML = html; return e; };
+const H = h => typeof h === 'string' ? q(h) : h;
+function slider(host, {label, min, max, step: st = 1, value, fmt = v => num(v, 4), on = () => {}, say}) {
+  const id = 'c' + ++uid, d = mk('div', 'ctl', `<div class="cl"><label for="${id}">${label}</label><output for="${id}"></output></div><div class="cr"><button type="button" class="stp" aria-label="smaller">−</button><input type="range" id="${id}"><button type="button" class="stp" aria-label="larger">+</button></div>`);
+  const i = q('input', d), o = q('output', d), [m, p] = qa('.stp', d); let v;
+  const api = {el: d, get value() { return v; }, set(x, fire = true) { v = clamp(+(Math.round((x - min) / st) * st + min).toFixed(8), min, max); i.value = v; o.innerHTML = fmt(v); i.setAttribute('aria-valuetext', say ? say(v) : o.textContent); i.style.setProperty('--f', (v - min) / (max - min) * 100 + '%'); if (fire) on(v); },
+    limits(a, b, c = st) { min = a; max = b; st = c; Object.assign(i, {min: a, max: b, step: c}); api.set(v, false); }, off(b) { i.disabled = m.disabled = p.disabled = b; }, show(b) { d.hidden = !b; }};
+  Object.assign(i, {min, max, step: st}); i.addEventListener('input', () => api.set(+i.value));
+  const hold = (b, s) => { let t; const stop = () => clearTimeout(t); b.addEventListener('pointerdown', e => { if (e.button) return; const go = w => { api.set(v + s * st); t = setTimeout(go, w, 70); }; go(420); }); for (const e of ['pointerup', 'pointerleave', 'pointercancel']) b.addEventListener(e, stop); b.addEventListener('contextmenu', e => e.preventDefault()); b.addEventListener('click', e => { if (!e.detail) api.set(v + s * st); }); };                      /* detail 0: keyboard or screen reader */
+  hold(m, -1); hold(p, 1); H(host).append(d); api.set(value, false); return api;
+}
+function seg(host, {label, items, value, on = () => {}}) {
+  const w = mk('div', 'segw', label ? `<div class="sl">${label}</div>` : ''), d = mk('div', 'seg'); d.setAttribute('role', 'radiogroup'); if (label) d.setAttribute('aria-label', label.replace(/<[^>]+>/g, '')); w.append(d); let v;
+  const b = items.map(([k, t]) => { const x = mk('button', '', t); x.type = 'button'; x.setAttribute('role', 'radio'); x.onclick = () => api.set(k); d.append(x); return x; });
+  d.addEventListener('keydown', e => { const s = {ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1}[e.key]; if (s) { e.preventDefault(); const j = items.findIndex(z => z[0] === v), i = j < 0 ? (s > 0 ? 0 : items.length - 1) : (j + s + items.length) % items.length; api.set(items[i][0]); b[i].focus(); } });
+  const api = {el: w, get value() { return v; }, set(k, fire = true) { v = k; b.forEach((x, i) => { const c = items[i][0] === k; x.setAttribute('aria-checked', c); x.tabIndex = c || (!i && !items.some(z => z[0] === k)) ? 0 : -1; }); if (fire) on(k); }};
+  H(host).append(w); api.set(value, false); return api;
+}
+function toggle(host, {label, value = false, on = () => {}}) {
+  const d = mk('label', 'sw', `<span>${label}</span><input type="checkbox" role="switch"><i></i>`), i = q('input', d); i.checked = value; i.onchange = () => on(i.checked); H(host).append(d);
+  return {el: d, get value() { return i.checked; }, set(b, fire = true) { i.checked = b; if (fire) on(b); }};
+}
+function btns(host, list) { const d = mk('div', 'btns'), r = list.map(([t, f, c = '']) => { const b = mk('button', 'btn ' + c, t); b.type = 'button'; b.onclick = f; d.append(b); return b; }); H(host).append(d); return r; }
+function kpi(host, label, cls = '') { const d = mk('div', 'kpi ' + cls, `<small>${label}</small><b>–</b>`); H(host).append(d); return {el: d, set(h) { d.lastElementChild.innerHTML = h; }, label(h) { q('small', d).innerHTML = h; }}; }
+function msg(sel, html, kind = '') { const e = q(sel); if (e.dataset.h === html + kind) return; e.dataset.h = html + kind; e.className = 'msg ' + kind; e.innerHTML = html; e.hidden = !html; }
+function ticker(f) { let id = 0, last = 0; const loop = t => { id = requestAnimationFrame(loop); const dt = clamp((t - last) / 1000, 0, .1); last = t; f(dt); }; return {get on() { return !!id; }, start() { if (!id) { last = performance.now(); id = requestAnimationFrame(loop); } }, stop() { cancelAnimationFrame(id); id = 0; }}; }
+const col = (...v) => `<span class="cv">${v.map(x => `<span>${x}</span>`).join('')}</span>`;
+const still = matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+addEventListener('hashchange', () => location.reload());                        /* another #start in the same tab */
+addEventListener('DOMContentLoaded', () => { const d = q('#how'); if (d) { q('#howb').onclick = () => d.showModal(); q('#howx').onclick = () => d.close(); d.addEventListener('click', e => { if (e.target === d) d.close(); }); } });
+/* helpers for the calculus applets: coordinate systems with axes through the origin, graphs, handles, equations */
+const MI = s => `<tspan class="mt">${s}</tspan>`, V_ = s => `<span class="m">${s}</span>`;
+let clipN = 0;
+function plane(o) {
+  const F = frame(o);
+  F.clip = s => { const id = 'cp' + (clipN = (clipN + 1) % 1e6); return `<clipPath id="${id}"><rect x="${f1(F.l)}" y="${f1(F.t)}" width="${f1(F.r - F.l)}" height="${f1(F.b - F.t)}"/></clipPath><g clip-path="url(#${id})">${s}</g>`; };
+  /* axes through the origin (or at the edge, when 0 is outside); numbers that would lie on the other axis are moved or left out */
+  F.axes = ({sx, sy, xl = MI('x'), yl = MI('y'), grid = true, fx, fy, z = 13, bg = '#fff', c = '#4a5568', hide = [], hidey = [], ends = true, low = false} = {}) => {
+    sx = sx || step(F.x[1] - F.x[0], (F.r - F.l) / 66); sy = sy || step(F.y[1] - F.y[0], (F.b - F.t) / 42); fx = fx || (v => num(v, dec(sx))); fy = fy || (v => num(v, dec(sy)));
+    const x0 = clamp(0, ...F.x), y0 = clamp(0, ...F.y), X0 = F.X(x0), Y0 = F.Y(y0), inx = F.x[0] < 0 && F.x[1] > 0, iny = F.y[0] < 0 && F.y[1] > 0; let s = '';
+    if (grid) { ticks(...F.x, sx).forEach(v => s += LN(F.X(v), F.t, F.X(v), F.b, {stroke: 'var(--grid)', 'stroke-width': 1})); ticks(...F.y, sy).forEach(v => s += LN(F.l, F.Y(v), F.r, F.Y(v), {stroke: 'var(--grid)', 'stroke-width': 1})); }
+    s += arrow(F.l, Y0, F.r + (ends ? 8 : 0), Y0, {c, w: 1.6, h: 9}) + arrow(X0, F.b, X0, F.t - (ends ? 8 : 0), {c, w: 1.6, h: 9});
+    ticks(...F.x, sx).forEach(v => { if (Math.abs(v) < 1e-9 && (inx || iny) || F.X(v) > F.r - 10 || hide.includes(v)) return; s += LN(F.X(v), Y0 - 3.5, F.X(v), Y0 + 3.5, {stroke: c, 'stroke-width': 1.3}) + TX(F.X(v), low ? F.b + 17 : Y0 + 17, fx(v), {z, halo: bg}); });
+    ticks(...F.y, sy).forEach(v => { if (Math.abs(v) < 1e-9 && (inx || iny) || F.Y(v) < F.t + 7 || hidey.includes(v)) return; s += LN(X0 - 3.5, F.Y(v), X0 + 3.5, F.Y(v), {stroke: c, 'stroke-width': 1.3}) + TX(X0 - 8, F.Y(v) + 4.5, fy(v), {a: 'end', z, halo: bg}); });
+    if (low) s += TX(X0, F.b + 17, fx(0), {z, halo: bg}) + (iny ? TX(X0 - 8, Y0 + 4.5, '0', {a: 'end', z, halo: bg}) : ''); else if (inx || iny) s += TX(X0 - 8, Y0 + 16, '0', {a: 'end', z, halo: bg});
+    return s + TX(F.r + 6, Y0 - 9, xl, {a: 'end', z: z + 1.5, c: '#1b2431', halo: bg}) + TX(X0 + 11, F.t + 5, yl, {a: 'start', z: z + 1.5, c: '#1b2431', halo: bg});
+  };
+  return F;
+}
+/* path of a graph; values far outside the window are cut, gaps where f is not defined */
+function gpath(f, a, b, F, n = 260) {
+  const d = F.y[1] - F.y[0], lo = F.y[0] - d, hi = F.y[1] + d; let s = '', pen = false, was = 0;
+  for (let i = 0; i <= n; i++) { const x = a + (b - a) * i / n, y = f(x); if (!Number.isFinite(y)) { pen = false; continue; } const k = y < lo ? -1 : y > hi ? 1 : 0; if (k && was === -k) pen = false; was = k; s += (pen ? 'L' : 'M') + f1(F.X(x)) + ',' + f1(F.Y(clamp(y, lo, hi))); pen = true; }
+  return s;
+}
+/* handle that can be dragged with a mouse, a finger or the arrow keys */
+const knob = (x, y, id, lab, {c = 'var(--hot)', r = 9, v, fill = '#fff', hit = 22} = {}) => G(CR(x, y, hit, {fill: 'transparent'}) + CR(x, y, r, {fill, stroke: c, 'stroke-width': 3.6}) + CR(x, y, r + 5.5, {class: 'ring'}), {'data-d': id, tabindex: 0, role: 'slider', 'aria-label': lab, 'aria-valuetext': v});
+const dot = (x, y, c = '#1b2431', r = 5.5) => CR(x, y, r, {fill: c, stroke: '#fff', 'stroke-width': 1.6});
+/* a number with at most n decimals, and "=" only when nothing was cut off */
+const eqs = (x, d = 3) => (Math.abs(x - +x.toFixed(d)) < 1e-9 ? '= ' : '≈ ') + num(x, d);
+/* y = mx + c as HTML */
+function lineEq(m, c, d = 3, y = 'y', x = 'x') {
+  const r = v => +v.toFixed(d); m = r(m); c = r(c); const t = m === 0 ? '' : (m === 1 ? '' : m === -1 ? '−' : num(m, d)) + V_(x), k = c === 0 && t ? '' : t ? (c < 0 ? ' − ' : ' + ') + num(Math.abs(c), d) : num(c, d);
+  return `${V_(y)} = ${t}${k}`;
+}
+const snap = (v, s) => +(Math.round(v / s) * s).toFixed(8);
+
+</script>
+<script>
+const ABS = Math.abs, SQ = Math.sqrt, TS = '#e0a100', TN = '#5b3f9e';
+const SH = {
+  dish: {n: 'Parabola', f: x => x * x / 4, d: x => x / 2, w: 4.6, eq: '<tspan class="mt">y</tspan> = ¼<tspan class="mt">x</tspan>²'},
+  bowl: {n: 'Round bowl', f: x => 4.6 - SQ(Math.max(0, 4.6 ** 2 - x * x)), d: x => x / SQ(Math.max(1e-6, 4.6 ** 2 - x * x)), w: 4.45, eq: 'part of a circle'},
+  cone: {n: 'Straight sides', f: x => .8 * ABS(x), d: x => .8 * Math.sign(x), w: 4.6, eq: 'two straight lines'}
+};
+let sh = 'dish', x0 = 2, pot = 3, many = false, tn = false, tilt = 0; const Z = () => SH[sh], PR = .3, TOP = 6.2;
+const ks = kpi('#k', 'Light meets the mirror at', 'a'), kg = kpi('#k', 'Gradient of the tangent', 'a'), kl = kpi('#k', 'Light on the pot', 'h big');
+const xs = slider('#c', {label: 'Position of the sunlight', min: -4.4, max: 4.4, step: .1, value: 2, fmt: v => `${V_('x')} = ${num(v)}`, on: v => { x0 = v; all(); }});
+const t1 = toggle('#c', {label: 'Show the tangent and the normal', on: b => { tn = b; all(); }}), t2 = toggle('#c', {label: 'Many rays', on: b => { many = b; all(); }});
+const ps = slider('#c', {label: 'Height of the pot', min: .3, max: 5, step: .1, value: 3, fmt: v => num(v, 1), on: v => { pot = v; all(); }});
+const ms = seg('#p', {label: 'Mirror', items: Object.entries(SH).map(([k, z]) => [k, z.n]), value: sh, on: k => { sh = k; all(); }});
+const ts = slider('#p', {label: 'The sun stands', min: 0, max: 30, step: 1, value: 0, fmt: v => v ? num(v) + '° from straight above' : 'straight above', on: v => { tilt = v; all(); }});
+/* follows one ray: down to the mirror, back, perhaps to the mirror again; it ends at the pot or leaves the picture */
+function ray(a) {
+  const t = tilt * Math.PI / 180, z = Z(); let dx = Math.sin(t), dy = -Math.cos(t), y = z.f(a), L = (TOP + 7 - y) / Math.cos(t), px = a - dx * L, py = y - dy * L, P = [[px, py]], hit = false, m = null;
+  const meet = (x, y, u, v, max) => { const w = (0 - x) * u + (pot - y) * v, g = Math.hypot(x + u * w, y + v * w - pot); if (w <= 0 || g >= PR) return null; const k = w - SQ(PR * PR - g * g); return k > 0 && k < max ? k : null; };
+  for (let n = 0; n < 5; n++) {
+    /* next point of the mirror on this ray */
+    let s = null; if (n === 0) s = L; else { let p = .004, h = y => y; const F = k => py + dy * k - z.f(px + dx * k); let a0 = .02; for (let k = .06; k < 14; k += .04) { const X1 = px + dx * k; if (ABS(X1) > z.w) break; if (F(k) < 0 && F(a0) >= 0) { s = bisect(F, a0, k, 40); break; } a0 = k; } }
+    const k = meet(px, py, dx, dy, s === null ? 30 : s); if (k !== null) { P.push([px + dx * k, py + dy * k]); hit = true; break; }
+    if (s === null) { P.push([px + dx * 12, py + dy * 12]); break; }
+    px += dx * s; py += dy * s; P.push([px, py]); const q2 = z.d(px), c = 2 * (-q2 * dx + dy) / (1 + q2 * q2); [dx, dy] = [dx + c * q2, dy - c]; if (m === null) m = [px, py, q2, dx, dy];
+  }
+  return {P, hit, m};
+}
+const N = 61, part = () => range(N, i => -Z().w + .02 + (2 * Z().w - .04) * i / (N - 1)).filter(a => ray(a).hit).length / N;
+const at0 = m => m && ABS(m[3]) > 1e-6 && ABS(m[0]) > 1e-6 && -m[0] / m[3] > 0 ? m[1] - m[0] / m[3] * m[4] : null;
+const S = new Stage('#g', {label: 'Cut through a mirror with sunlight and a pot', height: w => w < 620 ? Math.round(w * .98) : tall(w, 430, 620, 1, 250),
+  drag: {sun: {move: (i, px) => xs.set((px - S.ox) / S.s + Math.tan(tilt * Math.PI / 180) * (TOP - Z().f(x0)))}, pot: {move: (i, px, py) => ps.set((S.oy - py) / S.s)}},
+  key: {sun: (i, dx) => xs.set(x0 + dx * .1), pot: (i, dx, dy) => ps.set(pot + dy * .1)},
+  draw(w, h, me) {
+    const z = Z(), s = me.s = Math.min((h - 34) / (TOP + .75), w / 9.9), ox = me.ox = w / 2, oy = me.oy = h - 34; const X = v => ox + v * s, Y = v => oy - v * s, ph = w < 620;
+    let o = `<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9ecf7"/><stop offset="1" stop-color="#f7fbfd"/></linearGradient></defs>` + RC(0, 0, w, h, {fill: 'url(#sky)'});
+    for (let i = Math.ceil(-ox / s); i <= (w - ox) / s; i++) o += LN(X(i), 0, X(i), h, {stroke: '#1b243112', 'stroke-width': 1}); for (let i = 0; i <= oy / s; i++) o += LN(0, Y(i), w, Y(i), {stroke: '#1b243112', 'stroke-width': 1});
+    o += LN(0, Y(0), w, Y(0), {stroke: '#77869a', 'stroke-width': 1.4}) + LN(X(0), 0, X(0), h, {stroke: '#77869a', 'stroke-width': 1.4}); for (let i = -4; i <= 4; i++) if (i) o += TX(X(i), Y(0) + 17, num(i), {z: 13, halo: '#f7fbfd'}); for (let i = 1; i < 6; i++) o += TX(X(0) - 8, Y(i) + 4.5, num(i), {z: 13, a: 'end', halo: '#eef6fb'}); o += TX(X(0) - 8, Y(0) + 17, '0', {a: 'end', z: 13});
+    const line = (P, c, k, op) => PT(pl(P.map(([a, b]) => [X(a), Y(b)])), {stroke: c, 'stroke-width': k, opacity: op, 'stroke-linejoin': 'round'});
+    if (many) o += range(N, i => -z.w + .02 + (2 * z.w - .04) * i / (N - 1)).filter((_, i) => i % 2 === 0).map(a => { const r = ray(a); return line(r.P, r.hit ? '#e0a100' : '#c9a75a', 1.6, r.hit ? .8 : .42); }).join('');
+    /* the mirror with its stand */
+    const M = range(121, i => { const a = -z.w + 2 * z.w * i / 120; return [X(a), Y(z.f(a))]; }); o += PT(pl(M.map(([a, b]) => [a, b + 7])), {stroke: '#7c8896', 'stroke-width': 9, 'stroke-linejoin': 'round', 'stroke-linecap': 'round'}) + PT(pl(M), {stroke: '#1b2431', 'stroke-width': 3.4, 'stroke-linejoin': 'round'}) + PT(pl(M.map(([a, b]) => [a, b - 2])), {stroke: '#fff', 'stroke-width': 1.3, opacity: .8});
+    /* the chosen ray */
+    const r = ray(x0), m = r.m; o += line(r.P, '#fff', 7, .8) + line(r.P, TS, 4, 1); const ar = (A, B, k) => { const a = [X(A[0]), Y(A[1])], b = [X(B[0]), Y(B[1])], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < 40) return ''; const u = [(b[0] - a[0]) / L, (b[1] - a[1]) / L], e = [a[0] + u[0] * L * k, a[1] + u[1] * L * k]; return arrow(e[0] - u[0] * 15, e[1] - u[1] * 15, e[0], e[1], {c: '#a87500', w: 4, h: 15}); };
+    const tk = (TOP - .5 - r.P[1][1]) / (r.P[0][1] - r.P[1][1]), top = [r.P[1][0] + tk * (r.P[0][0] - r.P[1][0]), TOP - .5]; o += ar(top, r.P[1], .5) + (r.P[2] ? ar(r.P[1], r.P[2], Math.hypot(r.P[2][0] - r.P[1][0], r.P[2][1] - r.P[1][1]) > 8 ? .22 : .55) : '');
+    if (m && tn) {
+      const [a, b, g] = m, k = SQ(1 + g * g), tx = [1 / k, g / k], nn = [-g / k, 1 / k], seg2 = (d, l1, l2, c, ds2) => LN(X(a - d[0] * l1), Y(b - d[1] * l1), X(a + d[0] * l2), Y(b + d[1] * l2), {stroke: c, 'stroke-width': 2.8, 'stroke-dasharray': ds2}); o += seg2(tx, 1.7, 1.7, 'var(--ac)') + seg2(nn, 0, 2.6, TN, '9 5');
+      const q1 = .3, c0 = [a + tx[0] * q1, b + tx[1] * q1], c1 = [c0[0] + nn[0] * q1, c0[1] + nn[1] * q1], c2 = [a + nn[0] * q1, b + nn[1] * q1]; o += line([c0, c1, c2], TN, 1.6, 1);
+      const nA = Math.atan2(nn[1], nn[0]), iA = Math.atan2(r.P[0][1] - b, r.P[0][0] - a), rA = Math.atan2(m[4], m[3]), arc = (p, q2, R) => line(range(25, i => { let d = q2 - p; d = Math.atan2(Math.sin(d), Math.cos(d)); const t = p + d * i / 24; return [a + R * Math.cos(t), b + R * Math.sin(t)]; }), '#b3261e', 2.6, 1), deg = ABS(Math.atan2(Math.sin(iA - nA), Math.cos(iA - nA))) * 180 / Math.PI;
+      if (deg > 3) { o += arc(iA, nA, .95) + arc(nA, rA, .95); for (const [p, q2] of [[iA, nA], [nA, rA]]) { let d = Math.atan2(Math.sin(q2 - p), Math.cos(q2 - p)); const t = p + d / 2; if (deg > 9) o += TX(X(a + 1.38 * Math.cos(t)), Y(b + 1.38 * Math.sin(t)) + 5, num(deg, 0) + '°', {z: 14, b: 1, c: '#8f1e17', halo: 1}); } }
+    }
+    if (m) o += CR(X(m[0]), Y(m[1]), 6, {fill: '#1b2431', stroke: '#fff', 'stroke-width': 1.8});
+    const c = at0(m); if (c !== null && c > 0 && c < 6 && !(ABS(c - pot) < PR * 1.5)) o += CR(X(0), Y(c), 6, {fill: 'var(--hot)', stroke: '#fff', 'stroke-width': 1.8}) + TX(X(0) + (x0 > 0 ? -14 : 14), Y(c) - 9, num(c, 2), {b: 1, z: 15, a: x0 > 0 ? 'end' : 'start', c: 'var(--hotd)', halo: 1});
+    /* the pot on its wire, the sun */
+    const hot = part(), R = PR * s, px = X(0), py = Y(pot); o += LN(px, 0, px, py - R, {stroke: '#3b4655', 'stroke-width': 1.6}) + G((hot > .5 ? CR(px, py, R * 1.9, {fill: '#ff8a1f', opacity: .2 + .25 * hot}) : '') + CR(px, py, Math.max(24, R * 1.3), {fill: 'transparent'}) + PT(`M${f1(px - R)},${f1(py - R * .45)}L${f1(px + R)},${f1(py - R * .45)}L${f1(px + R * .8)},${f1(py + R * .5)}Q${f1(px + R * .7)},${f1(py + R * .85)} ${f1(px + R * .4)},${f1(py + R * .85)}L${f1(px - R * .4)},${f1(py + R * .85)}Q${f1(px - R * .7)},${f1(py + R * .85)} ${f1(px - R * .8)},${f1(py + R * .5)}Z`, {fill: hot > .5 ? '#c43d12' : '#39434f', stroke: '#fff', 'stroke-width': 1.5}) + RC(px - R * 1.12, py - R * .72, R * 2.24, R * .3, {rx: R * .12, fill: hot > .5 ? '#e35a22' : '#525e6c'}) + CR(px, py - R * .82, R * .14, {fill: '#39434f'}) + CR(px, py, R * 1.45, {class: 'ring'}), {'data-d': 'pot:0', tabindex: 0, role: 'slider', 'aria-label': 'pot', 'aria-valuetext': 'height ' + num(pot)});
+    const sy = Math.max(24, Y(TOP)), t = Math.tan(tilt * Math.PI / 180), yy = (oy - sy) / s, sx = clamp(X(x0 - t * (yy - z.f(x0))), 26, w - 26); o += G(CR(sx, sy, 27, {fill: 'transparent'}) + range(12, i => { const a = i * Math.PI / 6; return LN(sx + 16 * Math.cos(a), sy + 16 * Math.sin(a), sx + 22 * Math.cos(a), sy + 22 * Math.sin(a), {stroke: '#e0a100', 'stroke-width': 3, 'stroke-linecap': 'round'}); }).join('') + CR(sx, sy, 13, {fill: '#ffc933', stroke: '#e0a100', 'stroke-width': 2}) + CR(sx, sy, 25, {class: 'ring'}), {'data-d': 'sun:0', tabindex: 0, role: 'slider', 'aria-label': 'sunlight', 'aria-valuetext': `x = ${num(x0)}`});
+    return o + TX(w - 12, Y(0) - 9, MI('x'), {a: 'end', z: 15, c: '#1b2431'}) + TX(X(-z.w) + (ph ? 2 : -6), Y(z.f(z.w)) - 14, z.eq, {a: 'start', z: 15, c: '#1b2431', halo: '#eaf4fa'});
+  }});
+function all() {
+  const z = Z(), w = Math.floor(z.w * 10 - .5) / 10; if (ABS(x0) > w) { x0 = clamp(x0, -w, w); } xs.limits(-w, w, .1); xs.set(x0, false); ps.set(pot, false); S.draw(); const m = ray(x0).m, h = part(), c = at0(m); ks.set(m ? `(${num(m[0], 2)}, ${num(m[1], 2)})` : '–'); kg.set(m && !(sh === 'cone' && x0 === 0) ? num(m[2], 2) : '–'); kl.set(pc(h, 0));
+  msg('#m', !m ? 'This sunlight hits the pot from above. It does not reach the mirror.' : tilt && sh === 'dish' ? (h > .5 ? 'The sun has moved a little.' : 'The sun has moved and the light does not meet at one place any more. A solar cooker must follow the sun.') : h > .99 ? `<b>All the light reaches the pot.</b> Its height is ${num(pot)} unit${pot === 1 ? '' : 's'}. One unit is 40 cm, so the pot hangs ${num(pot * 40, 0)} cm above the lowest point.` : sh === 'dish' ? (ABS(x0) < .05 ? 'The light hits the lowest point and goes straight back up.' : c === null ? '' : `The reflected light crosses the ${V_('y')}-axis at ${num(c, 2)}. Is it the same for every position of the sun?`) : sh === 'bowl' ? 'In a round bowl the reflected light crosses the axis at different heights. Switch on “Many rays” and look at the bright curve.' : 'With straight sides the reflected rays are parallel. They cross the axis at different heights.', h > .99 ? 'ok' : '');
+}
+{ const k = hash(); if (SH[k]) { sh = k; ms.set(k, false); } if (k === 'normal') { tn = true; t1.set(true, false); } if (k === 'bowl') { many = true; t2.set(true, false); } all(); }
+</script>
+</body>
+</html>

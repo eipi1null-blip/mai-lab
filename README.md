@@ -1,6 +1,6 @@
 # MAI Lab
 
-Twenty interactive applets for vectors, graph theory, statistics and probability. They match the syllabus of the IB Diploma course *Mathematics: applications and interpretation* (HL).
+Interactive applets for calculus, vectors, graph theory, statistics and probability. They match the syllabus of the IB Diploma course *Mathematics: applications and interpretation* (HL).
 
 **Open the applets: https://eipi1null-blip.github.io/mai-lab/**
 
@@ -26,13 +26,17 @@ Twenty interactive applets for vectors, graph theory, statistics and probability
 | Inferential statistics (AHL 4.15) | [Means of samples](https://eipi1null-blip.github.io/mai-lab/sample-means) | Take samples of mountains, eruptions, waiting times or dice. Watch the distribution of the sample mean when the samples grow. |
 | Inferential statistics (AHL 4.16) | [Catch the mean](https://eipi1null-blip.github.io/mai-lab/catch-the-mean) | Take samples of mountains and draw a confidence interval for each one. Find out what “95% confidence” really means. |
 | Inferential statistics (AHL 4.18) | [Two ways to be wrong](https://eipi1null-blip.github.io/mai-lab/two-errors) | Test a climbing rope. Move the critical value, change the sample size and watch the probabilities of a Type I and a Type II error. |
+| Derivatives (SL 5.1) | [Zoom in](https://eipi1null-blip.github.io/mai-lab/zoom-in) | Bring Q closer and closer to P and watch the gradient of the line PQ. A magnifying glass shows what the curve looks like near P. |
+| Derivatives (SL 5.1, SL 5.2) | [The graph of the gradient](https://eipi1null-blip.github.io/mai-lab/gradient-graph) | Move a point along a curve and collect its gradient at every place. Or sketch the graph of the derivative yourself and check it. |
+| Derivatives (SL 5.4) | [Night drive](https://eipi1null-blip.github.io/mai-lab/night-drive) | Drive a car along a curve. Its light shines along the tangent. Find the places where it lights up the sign. |
+| Derivatives (SL 5.4) | [The solar cooker](https://eipi1null-blip.github.io/mai-lab/solar-dish) | Send sunlight into a curved mirror. Use the tangent and the normal to see where it goes, and hang the pot at the best place. |
 
 ## How they are made
 
 * Every applet is one HTML file. It needs no installation, no account and no other files from the internet.
 * Nothing that you do in an applet is sent or stored.
 * The applets work with a mouse, with touch and with the keyboard, on a computer, a tablet or a phone.
-* Some applets open with a special example when you add its name to the address, for example `random-walk#weather` or `normal-curve#penguin`.
+* Some applets open with a special example when you add its name to the address, for example `random-walk#weather`, `normal-curve#penguin` or `gradient-graph#sketch`.
 
 ## Data
 
