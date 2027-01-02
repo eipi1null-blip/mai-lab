@@ -402,7 +402,7 @@ function fit(k, x, y) {
 let ds = 'ball', mo = 'lin', P = [0, 0], BF = {}, res = true, far = false, done = {}, SL = [];
 const s1 = seg('#c', {label: 'Data', items: Object.keys(D).map(k => [k, D[k].n]), value: ds, on: k => { ds = k; BF = {}; done = {}; far = false; fs.set(false, false); pick_(mo); }});
 const s2 = seg('#c', {label: 'Model', items: [['lin', 'linear'], ['quad', 'quadratic'], ['cub', 'cubic']], value: mo, on: k => { s3.set(null, false); pick_(k); }}), s3 = seg('#c', {items: [['exp', 'exponential'], ['logi', 'logistic'], ['sin', 'sinusoidal']], value: null, on: k => { s2.set(null, false); pick_(k); }});
-const box_ = mk('div', ''); q('#c').append(box_); btns('#c', [['Best fit', () => { P = [...BF[mo]]; done[mo] = 1 - ssr(M[mo].f, P, D[ds].x, D[ds].y) / tot(); show(); all(); }]]);
+const box_ = mk('div', ''); box_.style.marginBottom = '14px'; q('#c').append(box_); btns('#c', [['Best fit', () => { P = [...BF[mo]]; done[mo] = 1 - ssr(M[mo].f, P, D[ds].x, D[ds].y) / tot(); show(); all(); }]]);
 toggle('#c', {label: 'Show the residuals', value: true, on: b => { res = b; all(); }}); const fs = toggle('#c', {label: 'Look further', on: b => { far = b; all(); }});
 const k1 = kpi('#k', 'SS<sub>res</sub>', 'h'), k2 = kpi('#k', R2, 'a'), tot = () => { const y = D[ds].y, a = mean(y); return sum(y.map(v => (v - a) ** 2)); };
 const show = () => SL.forEach((s, i) => s.set(P[i], false)), nice = v => { const p = 10 ** Math.floor(Math.log10(v)), k = v / p; return (k < 2 ? 1 : k < 5 ? 2 : 5) * p; };
