@@ -1,11 +1,14 @@
 # MAI Lab
 
-Interactive applets for calculus, vectors, graph theory, statistics and probability. They match the syllabus of the IB Diploma course *Mathematics: applications and interpretation* (HL).
+Interactive applets for numbers and sequences, calculus, vectors, graph theory, statistics and probability. They match the syllabus of the IB Diploma course *Mathematics: applications and interpretation* (HL).
 
 **Open the applets: https://eipi1null-blip.github.io/mai-lab/**
 
 | Topic | Applet | What you can do |
 |---|---|---|
+| Numbers and sequences (SL 1.6) | [The lost index](https://eipi1null-blip.github.io/mai-lab/lost-index) | Calculate an index after every trade and compare exact values, rounded values and values that are cut off. Small errors add up, or they cancel. |
+| Numbers and sequences (SL 1.2, SL 1.3, AHL 1.11) | [Running total](https://eipi1null-blip.github.io/mai-lab/running-total) | Build an arithmetic or a geometric sequence, add its terms one after the other and find out when an endless sum has an answer. |
+| Numbers and sequences (SL 1.3, AHL 1.11) | [The endless border](https://eipi1null-blip.github.io/mai-lab/snowflake) | Grow the Koch snowflake step by step, zoom into its border and compare the perimeter with the area. |
 | Vectors (AHL 3.12) | [Closest approach](https://eipi1null-blip.github.io/mai-lab/closest-approach) | Move two boats through time. Find out when they are closest, and what a collision needs. |
 | Vectors (AHL 3.13) | [A third vector](https://eipi1null-blip.github.io/mai-lab/vector-product) | Turn a bolt, then multiply any two vectors in space. See the direction and the size of the vector product. |
 | Graph theory (AHL 3.16) | [One line](https://eipi1null-blip.github.io/mai-lab/one-line) | Trace the bridges of Königsberg and other graphs. Find trails, circuits and Hamiltonian cycles. |
